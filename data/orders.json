@@ -1,5 +1,5 @@
 {
- "generated": "28.11.2026 13:38",
+ "generated": "29.11.2026 11:38",
  "orders": [
   {
    "number": 49,
@@ -7,9 +7,9 @@
    "type": "програвач",
    "brand": "Dual",
    "model": "CS 741 Q",
-   "status": "Діагностика",
+   "status": "Узгодження",
    "eta": "",
-   "updated": "28.11.2026"
+   "updated": "29.11.2026"
   },
   {
    "number": 45,
