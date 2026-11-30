@@ -1,5 +1,5 @@
 {
- "generated": "30.11.2026 11:09",
+ "generated": "30.11.2026 16:38",
  "orders": [
   {
    "number": 62,
@@ -7,7 +7,7 @@
    "type": "програвач",
    "brand": "Audio-Technica",
    "model": "AT-LP60XUSB",
-   "status": "Звернення",
+   "status": "Готово до видачі",
    "eta": "",
    "updated": "30.11.2026"
   },
