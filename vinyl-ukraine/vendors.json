@@ -275,8 +275,6 @@
   ]
  },
  "r0009": {
-  "hidden": false,
-  "mod": 1794054248489,
   "ord": 9,
   "v": [
    "22.10.2026 12:18:03",
@@ -294,7 +292,7 @@
    "",
    "",
    "",
-   "1",
+   "",
    "",
    "",
    "",
@@ -303,7 +301,9 @@
    "07.11.2026",
    "",
    ""
-  ]
+  ],
+  "hidden": true,
+  "mod": 1795979013699
  },
  "r0010": {
   "hidden": false,
@@ -1093,16 +1093,18 @@
    "",
    "info@ovinyls.com",
    "",
+   "1",
    "",
    "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/r0035.png",
    "",
    "",
-   "",
-   "",
-   "",
+   "29.11.2026",
    "",
    ""
-  ]
+  ],
+  "hidden": false,
+  "mod": 1796003292642
  },
  "r0036": {
   "hidden": false,
@@ -6326,8 +6328,6 @@
   ]
  },
  "nigormarantz": {
-  "hidden": false,
-  "mod": 1795777880985,
   "ord": 209,
   "v": [
    "27.11.2026 13:11:20",
@@ -6335,7 +6335,7 @@
    "IGOR MARANTZ",
    "ремонт, підсилювачі, трансформатори, виготовлення",
    "",
-   "",
+   "https://t.me/IgorMarantz",
    "",
    "",
    "",
@@ -6348,12 +6348,14 @@
    "",
    "",
    "",
-   "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/nigormarantz.png",
    "",
    "1",
    "",
    "",
    "Київ: Чугуївський провулок, 19/А"
-  ]
+  ],
+  "hidden": false,
+  "mod": 1796003292642
  }
 }
