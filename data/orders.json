@@ -1,6 +1,16 @@
 {
- "generated": "29.11.2026 11:38",
+ "generated": "30.11.2026 09:37",
  "orders": [
+  {
+   "number": 61,
+   "date": "30.11.2026",
+   "type": "програвач",
+   "brand": "Pro-Ject",
+   "model": "Debut PRO B",
+   "status": "Узгодження",
+   "eta": "",
+   "updated": "30.11.2026"
+  },
   {
    "number": 49,
    "date": "23.11.2026",
@@ -30,16 +40,6 @@
    "status": "Доставка клієнту",
    "eta": "",
    "updated": "27.11.2026"
-  },
-  {
-   "number": 61,
-   "date": "26.11.2026",
-   "type": "програвач",
-   "brand": "Pro-Ject",
-   "model": "Debut PRO B",
-   "status": "Доставка до сервісу",
-   "eta": "",
-   "updated": "26.11.2026"
   },
   {
    "number": 60,
