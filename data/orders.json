@@ -1,5 +1,5 @@
 {
- "generated": "30.11.2026 17:37",
+ "generated": "01.12.2026 11:38",
  "orders": [
   {
    "number": 63,
@@ -40,16 +40,6 @@
    "status": "Узгодження",
    "eta": "",
    "updated": "29.11.2026"
-  },
-  {
-   "number": 45,
-   "date": "15.11.2026",
-   "type": "програвач",
-   "brand": "Pioneer",
-   "model": "PL-5L",
-   "status": "Готово до видачі",
-   "eta": "",
-   "updated": "28.11.2026"
   },
   {
    "number": 51,
