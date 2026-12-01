@@ -679,12 +679,12 @@
  },
  "r0022": {
   "hidden": false,
-  "mod": 1795916886036,
+  "mod": 1796043280597,
   "ord": 22,
   "v": [
    "23.11.2026 19:03:00",
    "-10%",
-   "MELOMAN IN UA",
+   "MELOMAN",
    "програвачі, валізки, ремонт, платівки, продаж",
    "https://meloman.in.ua/",
    "https://t.me/manager_ol",
@@ -2592,7 +2592,7 @@
  },
  "r0087": {
   "hidden": false,
-  "mod": 1795648953590,
+  "mod": 1796025058430,
   "ord": 87,
   "v": [
    "20.10.2026 09:39:08",
@@ -2610,12 +2610,12 @@
    "",
    "service@quadro.com.ua",
    "",
+   "",
+   "",
+   "",
+   "",
+   "",
    "1",
-   "",
-   "",
-   "",
-   "",
-   "",
    "",
    "",
    "Київ: вул. Ярославів Вал, 10-Б, оф. 203"
@@ -3573,11 +3573,13 @@
   ]
  },
  "r0120": {
+  "hidden": false,
+  "mod": 1796043217457,
   "ord": 120,
   "v": [
    "30.11.2026 09:46:16",
    "",
-   "REM AUDIO DNEPR",
+   "REM AUDIO",
    "підсилювачі, акустика, ремонт, реставрація, апгрейд, програвачі, радіоли",
    "",
    "https://t.me/rem_audio_dnepr",
@@ -3599,8 +3601,7 @@
    "",
    "+380631272113",
    ""
-  ],
-  "mod": 1796024776417
+  ]
  },
  "r0121": {
   "ord": 121,
@@ -3726,7 +3727,7 @@
  },
  "nsoundmag": {
   "hidden": false,
-  "mod": 1794778501000,
+  "mod": 1796089710819,
   "ord": 125,
   "v": [
    "02.11.2026 21:46:00",
@@ -3747,10 +3748,10 @@
    "",
    "https://www.tiktok.com/@soundmag.ua",
    "",
-   "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/nsoundmag.png",
    "https://www.youtube.com/channel/UCXYbXb99EGdyV4PdE_gaDaA",
-   "",
-   "",
+   "1",
+   "30.11.2026",
    "",
    ""
   ]
@@ -3819,7 +3820,7 @@
  },
  "nmirakustiki": {
   "hidden": false,
-  "mod": 1793648741009,
+  "mod": 1796089710819,
   "ord": 128,
   "v": [
    "02.11.2026 21:46:00",
@@ -3840,9 +3841,9 @@
    "",
    "",
    "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/nmirakustiki.png",
    "",
-   "",
-   "",
+   "1",
    "",
    "viber://chat?number=%2B380987377687",
    ""
@@ -4470,12 +4471,12 @@
  },
  "nvinylmaniaua": {
   "hidden": false,
-  "mod": 1795945127156,
+  "mod": 1796043240560,
   "ord": 149,
   "v": [
    "29.11.2026 11:38:47",
    "",
-   "VINYL MANIA UA",
+   "VINYL MANIA",
    "платівки, програвачі, мийка, продаж",
    "",
    "",
@@ -6329,6 +6330,8 @@
   ]
  },
  "nigormarantz": {
+  "hidden": false,
+  "mod": 1796019025176,
   "ord": 209,
   "v": [
    "27.11.2026 13:11:20",
@@ -6346,17 +6349,15 @@
    "",
    "",
    "",
-   "",
+   "1",
    "",
    "",
    "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/nigormarantz.png",
    "",
-   "1",
+   "",
    "",
    "",
    "Київ: Чугуївський провулок, 19/А"
-  ],
-  "hidden": false,
-  "mod": 1796003292642
+  ]
  }
 }
