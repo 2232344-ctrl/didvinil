@@ -1,5 +1,5 @@
 {
- "generated": "02.12.2026 12:00",
+ "generated": "02.12.2026 15:38",
  "orders": [
   {
    "number": 64,
@@ -7,7 +7,7 @@
    "type": "програвач",
    "brand": "Gadhouse",
    "model": "MATHIS",
-   "status": "Звернення",
+   "status": "Замовлено запчастини",
    "eta": "",
    "updated": "02.12.2026"
   },
@@ -117,16 +117,6 @@
    "type": "програвач",
    "brand": "Sony",
    "model": "PS-LX310BT",
-   "status": "Готово до видачі",
-   "eta": "",
-   "updated": "24.11.2026"
-  },
-  {
-   "number": 22,
-   "date": "27.10.2026",
-   "type": "програвач",
-   "brand": "Crosley",
-   "model": "CR6231D-GR4",
    "status": "Готово до видачі",
    "eta": "",
    "updated": "24.11.2026"
