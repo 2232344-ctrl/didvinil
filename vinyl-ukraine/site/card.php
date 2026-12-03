@@ -104,11 +104,8 @@ ob_start(); ?>
 
   <?php if ($mapQ !== ''): ?>
   <div class="box">
-    <h3>На карті</h3>
-    <div class="mapbox" id="mapbox" data-q="<?=h($mapQ)?>">
-      <div style="padding:16px"><button type="button" id="mapBtn" class="sortbtn">Показати мапу Google</button>
-      <div class="muted" style="margin-top:6px">Мапа завантажується за кліком, щоб сторінка відкривалась швидко й без сторонніх cookie.</div></div>
-    </div>
+    <h3>Як дістатись</h3>
+    <div class="row"><a href="<?=h(map_url($mapQ))?>" target="_blank" rel="noopener">📍 <?=h($mapQ)?></a></div>
     <div class="btns">
       <a href="https://www.google.com/maps/dir/?api=1&destination=<?=h(rawurlencode($mapQ))?>" target="_blank" rel="noopener">Маршрут</a>
       <a href="<?=h(map_url($mapQ))?>" target="_blank" rel="noopener">Відкрити в Google Картах</a>
@@ -132,11 +129,6 @@ ob_start(); ?>
 
   <p class="muted"><?php if ($updated): ?>Оновлено <?=date('d.m.Y', $updated)?>. <?php endif; ?>Це ваш заклад? <a href="mailto:vinyl.help.kiev@gmail.com?subject=<?=h(rawurlencode('Оновити або видалити картку: '.$name))?>">Оновити чи видалити картку</a> · <a href="/">До всього довідника</a></p>
 </div>
-<script>
-(function(){var b=document.getElementById('mapBtn');if(!b)return;b.addEventListener('click',function(){var box=document.getElementById('mapbox');
-var f=document.createElement('iframe');f.src='https://www.google.com/maps?q='+encodeURIComponent(box.getAttribute('data-q'))+'&output=embed&hl=uk';
-f.loading='lazy';f.referrerPolicy='no-referrer-when-downgrade';f.title='Мапа';box.innerHTML='';box.appendChild(f);});})();
-</script>
 <?php $body = ob_get_clean();
 
 render_page([
