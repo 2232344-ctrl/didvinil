@@ -96,7 +96,6 @@ ob_start(); ?>
 
   <div class="box">
     <h3>Контакти</h3>
-    <?php foreach ($locs as $l): ?><div class="row">📍 <a href="<?=h(map_url($l))?>" target="_blank" rel="noopener"><?=h($l)?></a></div><?php endforeach; ?>
     <?php foreach ($phones as [$p,$t]): ?><div class="row">☎ <?=$t ? '<a href="'.h($t).'">'.h($p).'</a>' : h($p)?></div><?php endforeach; ?>
     <?php if ($links): ?><div class="btns"><?php foreach ($links as [$href,$lab,$k]): ?><a href="<?=h($href)?>" target="_blank" rel="<?=$k==='website'?'noopener':'noopener nofollow'?>"><?=h($lab)?></a><?php endforeach; ?></div><?php endif; ?>
     <?php if ($igDate !== '' && $igHref): ?><div class="row muted">Останній допис в Instagram: <?=h($igDate)?></div><?php endif; ?>

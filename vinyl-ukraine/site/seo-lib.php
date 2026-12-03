@@ -238,7 +238,7 @@ function render_page($o){
 <header>
   <div class="header-inner">
     <div class="title-row">
-      <h1><a href="/" style="color:inherit;text-decoration:none">VINYL <span>UKRAINE</span></a></h1>
+      <div class="brand"><h1><a href="/" style="color:inherit;text-decoration:none">VINYL <span>UKRAINE</span></a></h1><span class="tagline">довідник меломана</span></div>
       <div class="top-actions">
         <button class="iconbtn" id="themeBtn" type="button" aria-label="Змінити тему" title="Тема">◐</button>
         <a class="addbtn" href="mailto:vinyl.help.kiev@gmail.com?subject=%D0%94%D0%BE%D0%B4%D0%B0%D1%82%D0%B8%20%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD%20%D1%83%20VINYL%20UKRAINE&body=%D0%9D%D0%B0%D0%B7%D0%B2%D0%B0%3A%0A%D0%9C%D1%96%D1%81%D1%82%D0%BE%20%D1%82%D0%B0%20%D0%B0%D0%B4%D1%80%D0%B5%D1%81%D0%B0%3A%0A%D0%A2%D0%B5%D0%BB%D0%B5%D1%84%D0%BE%D0%BD%3A%0A%D0%A1%D0%B0%D0%B9%D1%82%3A%0AInstagram%20/%20Telegram%20/%20Facebook%3A%0A%D0%A9%D0%BE%20%D0%BF%D1%80%D0%BE%D0%BF%D0%BE%D0%BD%D1%83%D1%8E%D1%82%D1%8C%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%96%D0%B2%D0%BA%D0%B8%2C%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%B2%D0%B0%D1%87%D1%96%2C%20%D1%80%D0%B5%D0%BC%D0%BE%D0%BD%D1%82%E2%80%A6%29%3A%0A">＋ Доповнити</a>
@@ -435,5 +435,8 @@ const SEO_CSS = <<<'CSS'
   .detail ul.sim a{display:block;color:var(--text);font-weight:600;font-size:14px;text-decoration:none;margin-bottom:2px}
   .detail .muted{color:var(--muted);font-size:13px}
   .legal{max-width:820px;line-height:1.6;font-size:15px}.legal h2{font-size:24px}.legal h3{font-size:17px;margin:22px 0 6px}.legal li{margin:4px 0}
+  .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+  .tagline{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.2px;white-space:nowrap}
+  @media (max-width:480px){.brand{flex-direction:column;gap:0}.tagline{font-size:12px}}
   .seo-more{margin-top:26px;color:var(--muted);font-size:13.5px;line-height:1.5}.seo-more a{color:var(--accent-dark)}
 CSS;
