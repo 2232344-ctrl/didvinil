@@ -12,4 +12,5 @@ foreach (CATS as $k=>$_) {
   if (count(cat_rows($rows,$k)) >= MIN_CARDS) u('/katalog/'.$k.'/','weekly','0.7');
   foreach (CITIES as $slug=>$c) if (count(cat_rows($rows,$k,$c[0])) >= MIN_CARDS) u('/katalog/'.$k.'/'.$slug.'/','weekly','0.6');
 }
+foreach (load_csv() as $r) if (card_path($r) && card_indexable($r)) u(card_path($r),'monthly','0.5');
 echo '</urlset>'."\n";

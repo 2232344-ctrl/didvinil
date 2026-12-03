@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.26'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.27'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -30,7 +30,7 @@ function load_csv(){
     'discount'=>['знижка','скидка','discount'],'name'=>['назва/ім\'я','назва/імя','назва','назва/ім’я'],'tags'=>['пропозиції'],
     'website'=>['website'],'telegram'=>['telegram'],'instagram'=>['instagram'],'threads'=>['threads'],'facebook'=>['facebook'],
     'city'=>['місто'],'address'=>['адреса'],'phone'=>['телефон'],'comment'=>['коментар'],'viber'=>['viber'],'whatsapp'=>['whatsapp'],
-    'email'=>['e-mail','email'],'igpub'=>['дата останньої публікації в instagram'],'discord'=>['discord'],'tiktok'=>['tiktok'],'youtube'=>['youtube'],'pinterest'=>['pinterest'],'logo'=>['logo']];
+    'email'=>['e-mail','email'],'igpub'=>['дата останньої публікації в instagram'],'discord'=>['discord'],'tiktok'=>['tiktok'],'youtube'=>['youtube'],'pinterest'=>['pinterest'],'logo'=>['logo'],'num'=>['№']];
   $rev = []; foreach ($map as $k=>$names) foreach ($names as $n) $rev[$n] = $k;
   $hdr = array_map(fn($x)=>mb_strtolower(trim($x)), array_shift($rows));
   $keys = []; foreach ($hdr as $i=>$x) $keys[$i] = ($x===''&&$i===0) ? 'timestamp' : ($rev[$x] ?? null);
@@ -119,6 +119,21 @@ function safe_logo($u){
   if (preg_match('~^https://\S+\.(png|jpe?g|webp|svg|gif)(\?\S*)?$~i', $u) || preg_match('~^https://raw\.githubusercontent\.com/\S+$~i', $u)) return $u;
   return '';
 }
+/* ---------- Сторінки карток: /magazyn/<назва>-<№>/ ---------- */
+const TRANSLIT = ['а'=>'a','б'=>'b','в'=>'v','г'=>'h','ґ'=>'g','д'=>'d','е'=>'e','є'=>'ie','ж'=>'zh','з'=>'z','и'=>'y','і'=>'i','ї'=>'i','й'=>'i','к'=>'k','л'=>'l','м'=>'m','н'=>'n','о'=>'o','п'=>'p','р'=>'r','с'=>'s','т'=>'t','у'=>'u','ф'=>'f','х'=>'kh','ц'=>'ts','ч'=>'ch','ш'=>'sh','щ'=>'shch','ь'=>'','ю'=>'iu','я'=>'ia','ъ'=>'','ы'=>'y','э'=>'e','ё'=>'e'];
+function slugify($s){
+  $s = mb_strtolower((string)$s, 'UTF-8'); $o = '';
+  foreach (preg_split('//u', $s, -1, PREG_SPLIT_NO_EMPTY) as $ch) $o .= TRANSLIT[$ch] ?? $ch;
+  $o = trim(preg_replace('/[^a-z0-9]+/', '-', $o), '-');
+  return $o === '' ? 'shop' : $o;
+}
+function card_num($r){ $n = preg_replace('/\D/', '', (string)($r['num'] ?? '')); return $n === '' ? 0 : (int)$n; }
+function card_path($r){ $n = card_num($r); return $n ? '/magazyn/'.slugify(display_name($r)).'-'.$n.'/' : ''; }
+function comment_text($r){ return trim(preg_replace('/\s*Оновлено\s+\d{1,2}\.\d{1,2}\.\d{4}\.?\s*$/u', '', (string)$r['comment'])); }
+/* у пошук потрапляють лише повноцінні сторінки: коментар від 150 символів і місто/адреса; решта — noindex */
+function card_indexable($r){ return !is_closed($r) && mb_strlen(comment_text($r)) >= 150 && ($r['city']!=='' || $r['address']!==''); }
+const LEGAL_LINKS = '<a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a>';
+
 function card_html($r, $city){
   $name = display_name($r);
   $links = ''; $shown = [];
@@ -138,9 +153,10 @@ function card_html($r, $city){
   if ($r['discount']!=='') { $d = $r['discount']; $d = (strpos($d,'-')===0 || strpos($d,'%')!==false) ? $d : '-'.$d.'%'; $disc = '<span class="discount-badge">'.h($d).'</span>'; }
   $badges = $disc.(is_on($r['recommend'])?'<span class="tag-badge rec-badge">рекомендовано</span>':'').(is_on($r['verified'])?'<span class="tag-badge ver-badge">перевірено</span>':'');
   $logo = safe_logo($r['logo'] ?? '');
+  $cp = card_path($r); $nameHtml = $cp ? '<a href="'.h($cp).'">'.h($name).'</a>' : h($name);
   $init = preg_match('/[\p{L}\p{N}]/u', $name, $im) ? mb_strtoupper($im[0], 'UTF-8') : '•';
   return '<article class="card">'.($logo ? '<img class="wm" src="'.h($logo).'" alt="" aria-hidden="true" loading="lazy">' : '')
-    .'<div class="card-top"><div class="card-head"><div class="lgwrap" aria-hidden="true"><div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').'</div><h3 class="card-name">'.h($name).'</h3></div><div class="badges">'.$badges.'</div></div>'
+    .'<div class="card-top"><div class="card-head"><div class="lgwrap" aria-hidden="true"><div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').'</div><h3 class="card-name">'.$nameHtml.'</h3></div><div class="badges">'.$badges.'</div></div>'
     .$loc.($chips?'<div class="chips">'.$chips.'</div>':'')
     .($r['comment']!==''?'<div class="comment">'.h($r['comment']).'</div>':'')
     .($ph?'<div class="phone">☎ '.implode(', ', $ph).'</div>':'')
@@ -200,13 +216,14 @@ function render_page($o){
 <title><?=h($o['title'])?></title>
 <meta name="description" content="<?=h($o['desc'])?>">
 <link rel="canonical" href="<?=h($o['url'])?>">
-<meta property="og:title" content="<?=h($o['title'])?>">
+<?php if (!empty($o['noindex'])): ?><meta name="robots" content="noindex,follow">
+<?php endif; ?><meta property="og:title" content="<?=h($o['title'])?>">
 <meta property="og:description" content="<?=h($o['desc'])?>">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VINYL UKRAINE">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:url" content="<?=h($o['url'])?>">
-<meta property="og:image" content="<?=SITE?>/og-image.png">
+<meta property="og:image" content="<?=h($o['image'] ?? SITE.'/og-image.png')?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#b5482b">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -231,6 +248,7 @@ function render_page($o){
 </header>
 <main>
   <nav class="crumbs" aria-label="Навігація"><?=$o['crumbs']?></nav>
+<?php if (isset($o['body'])): echo $o['body']; else: ?>
   <section class="hero">
     <h2><?=h($o['h2'])?></h2>
     <p><?=$o['intro']?></p>
@@ -247,14 +265,17 @@ function render_page($o){
     <?php foreach ($o['list'] as $r) echo card_html($r, $o['city']), "\n"; ?>
   </div>
   <p class="seo-more"><?=$o['more']?></p>
+<?php endif; ?>
 </main>
 <footer>
   Рік створення сайту: 2026. З усіх питань звертайтесь: <a href="mailto:vinyl.help.kiev@gmail.com">vinyl.help.kiev@gmail.com</a>
+  <div style="margin-top:6px"><?=LEGAL_LINKS?></div>
   <div class="vu-version" style="margin-top:6px">VU <?=VU_VERSION?></div>
   <script>document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('lg')||t.classList.contains('wm')))t.remove()},true);</script>
 </footer>
 <script>(function(){var k="vinyl-theme",r=document.documentElement;try{var s=localStorage.getItem(k);if(s)r.setAttribute("data-theme",s);}catch(e){}
 document.getElementById("themeBtn").addEventListener("click",function(){var d=r.getAttribute("data-theme");var dark=d?d==="dark":matchMedia("(prefers-color-scheme: dark)").matches;var n=dark?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem(k,n);}catch(e){}});})();</script>
+<script src="/consent.js" defer></script>
 </body>
 </html>
 <?php }
@@ -396,5 +417,23 @@ const SEO_CSS = <<<'CSS'
   .navchips a{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);text-decoration:none}
   .navchips a:hover,.navchips a.on{border-color:var(--accent)}.navchips a.on{background:var(--accent);color:#fff}
   .chip{cursor:default}.card-name a{color:inherit;text-decoration:none}
+  .card-name a:hover{text-decoration:underline}
+  .detail{max-width:820px}.detail h2{font-size:26px;margin:6px 0 4px;overflow-wrap:anywhere}
+  .detail .dhead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+  .detail .dlogo{width:72px;height:72px;object-fit:contain;border-radius:14px;flex:none}
+  .detail .box{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0}
+  .detail .box h3{font-size:15px;margin:0 0 8px}
+  .detail .lead{font-size:16px;line-height:1.55;margin:8px 0}
+  .detail .row{margin:6px 0;font-size:14.5px;overflow-wrap:anywhere}.detail .row a{color:var(--accent-dark)}
+  .detail .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .detail .btns a,.detail .btns button{font-family:inherit;font-size:13px;text-decoration:none;color:var(--accent-dark);border:1px solid var(--border);background:var(--card-bg);padding:8px 12px;border-radius:10px;cursor:pointer}
+  .detail .btns a:hover,.detail .btns button:hover{border-color:var(--accent)}
+  .detail .mapbox{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--border);min-height:90px}
+  .detail .mapbox iframe{display:block;width:100%;height:320px;border:0}
+  .detail ul.sim{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+  .detail ul.sim li{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--card-bg);font-size:13px;color:var(--muted)}
+  .detail ul.sim a{display:block;color:var(--text);font-weight:600;font-size:14px;text-decoration:none;margin-bottom:2px}
+  .detail .muted{color:var(--muted);font-size:13px}
+  .legal{max-width:820px;line-height:1.6;font-size:15px}.legal h2{font-size:24px}.legal h3{font-size:17px;margin:22px 0 6px}.legal li{margin:4px 0}
   .seo-more{margin-top:26px;color:var(--muted);font-size:13.5px;line-height:1.5}.seo-more a{color:var(--accent-dark)}
 CSS;
