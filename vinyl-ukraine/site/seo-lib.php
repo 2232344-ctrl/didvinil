@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.28'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.29'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -224,7 +224,13 @@ function render_page($o){
 <meta property="og:locale" content="uk_UA">
 <meta property="og:url" content="<?=h($o['url'])?>">
 <meta property="og:image" content="<?=h($o['image'] ?? SITE.'/og-image.png')?>">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?=h($o['title'])?>">
+<meta name="twitter:description" content="<?=h($o['desc'])?>">
+<meta name="twitter:image" content="<?=h($o['image'] ?? SITE.'/og-image.png')?>">
 <meta name="theme-color" content="#b5482b">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
