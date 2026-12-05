@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.33'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.34'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -341,12 +341,13 @@ const SEO_CSS = <<<'CSS'
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;}
   header{
     position:sticky; top:0; z-index:10;
-    padding:env(safe-area-inset-top,0px) 16px 0;
+    padding:0 16px;
     background:var(--bg); border-bottom:1px solid var(--border);
     transition:transform .25s ease;
   }
   @media (max-width:640px){ header.header-hidden{transform:translateY(-100%);} }
-  .header-inner{max-width:1080px;margin:0 auto;padding:14px 0;}
+  .header-inner{max-width:1080px;margin:0 auto;padding:8px 0 10px;}
+  @media (display-mode:standalone){header{padding-top:env(safe-area-inset-top,0px)}}
   .title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;}
   h1{font-size:22px;margin:0;letter-spacing:.3px;}
   h1 span{color:var(--accent);}
