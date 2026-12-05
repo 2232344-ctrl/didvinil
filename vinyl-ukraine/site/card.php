@@ -21,6 +21,8 @@ $cities = split_cities($rec['city']); $city = $cities[0] ?? '';
 $url = SITE.$path;
 $tags = norm_tags($rec['tags']);
 $comment = comment_text($rec);
+$dd = load_desc()[(string)$num] ?? [];
+$longText = trim((string)($dd['l'] ?? ''));
 $logo = safe_logo($rec['logo'] ?? '');
 $locs = loc_lines($rec, '');
 $mapQ = $locs ? $locs[0] : trim($name.' '.$city);
@@ -54,8 +56,9 @@ $sim = array_slice($sim, 0, 6);
 
 $mainTags = implode(', ', array_slice($tags, 0, 3));
 $title = $name.($city ? ' — '.$city : '').($mainTags ? ': '.$mainTags : '').' | VINYL UKRAINE';
-$desc = $comment !== '' ? mb_substr($comment, 0, 155) : $name.($city ? ' ('.$city.')' : '').' — '.($mainTags ?: 'вініл і hi-fi').'. Контакти, адреса й посилання в довіднику VINYL UKRAINE.';
-if (mb_strlen($comment) > 155) $desc = rtrim(mb_substr($comment, 0, 152), " ,.;:").'…';
+$descSrc = $longText !== '' ? preg_replace('/\s+/u', ' ', $longText) : $comment;
+$desc = $descSrc !== '' ? mb_substr($descSrc, 0, 155) : $name.($city ? ' ('.$city.')' : '').' — '.($mainTags ?: 'вініл і hi-fi').'. Контакти, адреса й посилання в довіднику VINYL UKRAINE.';
+if (mb_strlen($descSrc) > 155) $desc = rtrim(mb_substr($descSrc, 0, 152), " ,.;:").'…';
 
 /* розмітка LocalBusiness: лише дані з довідника, без рейтингів */
 $ld = ['@type'=>'LocalBusiness','@id'=>$url.'#biz','name'=>$name,'url'=>$url];
@@ -124,6 +127,13 @@ ob_start(); ?>
   <div class="box">
     <h3>Схожі в місті <?=h($city)?></h3>
     <ul class="sim"><?php foreach ($sim as $r): ?><li><a href="<?=h(card_path($r))?>"><?=h(display_name($r))?></a><?=h(implode(', ', array_slice(norm_tags($r['tags']), 0, 3)))?></li><?php endforeach; ?></ul>
+  </div>
+  <?php endif; ?>
+
+  <?php if ($longText !== ''): ?>
+  <div class="box">
+    <h3>Про <?=h($name)?></h3>
+    <?php foreach (preg_split('/\n{2,}/u', $longText) as $para): ?><p class="lead" style="font-size:15px"><?=h(trim($para))?></p><?php endforeach; ?>
   </div>
   <?php endif; ?>
 

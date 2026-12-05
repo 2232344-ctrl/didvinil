@@ -118,6 +118,7 @@
   .card{position:relative;overflow:hidden;}
   .card>*:not(.wm){position:relative;}
   img.wm{position:absolute;right:-14px;bottom:-14px;width:120px;height:120px;object-fit:contain;opacity:.07;transform:rotate(-8deg);pointer-events:none;}
+  a.lgwrap{text-decoration:none;color:inherit;display:block;}
   .card-head{display:flex;gap:12px;align-items:flex-start;min-width:0;flex:1 1 auto;}
   .lgwrap{position:relative;width:44px;height:44px;flex:none;}
   .lgwrap .lgl{position:absolute;inset:0;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--accent);}
@@ -206,7 +207,7 @@
 <footer>
   Рік створення сайту: 2026. З усіх питань звертайтесь: <a href="mailto:vinyl.help.kiev@gmail.com">vinyl.help.kiev@gmail.com</a>
   <div style="margin-top:6px"><a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a></div>
-  <div class="vu-version" style="margin-top:6px">VU 2.31</div>
+  <div class="vu-version" style="margin-top:6px">VU 2.32</div>
   <div id="visits" style="margin-top:6px" hidden>Відвідувань: <b id="visitsTotal">–</b> · сьогодні: <b id="visitsToday">–</b></div>
 </footer>
 <nav class="seo-links" aria-label="Каталог за містами та категоріями">
@@ -490,6 +491,18 @@ function cardPath(rec){
   const n = String(rec.num||"").replace(/\D/g, "");
   return n ? "/magazyn/" + slugify(rec.displayName) + "-" + parseInt(n,10) + "/" : "";
 }
+/* Короткі описи (desc.php → descriptions.json за номером картки); якщо немає — перше речення коментаря */
+let DESC = {};
+function shortText(rec){
+  const n = String(rec.num||"").replace(/\D/g, "");
+  const d = n && DESC[parseInt(n,10)];
+  if(d && d.s) return d.s;
+  const t = String(rec.comment||"").replace(/\s*Оновлено\s+\d{1,2}\.\d{1,2}\.\d{4}\.?\s*$/i, "").trim();
+  const m = t.match(/^[\s\S]{20,}?[.!?](\s|$)/);
+  let s = m ? m[0].trim() : t;
+  if(s.length > 150) s = s.slice(0, 147).replace(/[\s,;:.]+\S*$/, "") + "…";
+  return s;
+}
 function cardHtml(rec){
   const logo = safeLogo(rec.logo);
   const isPinned = rec.displayName.trim().toLowerCase() === PIN_NAME.toLowerCase();
@@ -508,7 +521,7 @@ function cardHtml(rec){
     ${logo ? `<img class="wm" src="${escapeHtml(logo)}" alt="" aria-hidden="true" loading="lazy">` : ""}
     <div class="card-top">
       <div class="card-head">
-        <div class="lgwrap" aria-hidden="true"><div class="lgl">${escapeHtml(logoInitial(rec.displayName))}</div>${logo ? `<img class="lg" src="${escapeHtml(logo)}" alt="" loading="lazy">` : ""}</div>
+        ${cardPath(rec) ? `<a class="lgwrap" href="${escapeHtml(cardPath(rec))}" tabindex="-1" aria-hidden="true">` : `<div class="lgwrap" aria-hidden="true">`}<div class="lgl">${escapeHtml(logoInitial(rec.displayName))}</div>${logo ? `<img class="lg" src="${escapeHtml(logo)}" alt="" loading="lazy">` : ""}${cardPath(rec) ? `</a>` : `</div>`}
         <div class="card-title">
           <h2 class="card-name">${cardPath(rec) ? `<a href="${escapeHtml(cardPath(rec))}">${escapeHtml(rec.displayName)}</a>` : escapeHtml(rec.displayName)}</h2>
           ${locHtml(rec)}
@@ -521,9 +534,8 @@ function cardHtml(rec){
       </div>
     </div>
     ${rec.tagList.length ? `<div class="chips">${rec.tagList.map(t => `<button type="button" class="chip${selectedTags.has(t.toLowerCase()) ? " active" : ""}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}</div>` : ""}
-    ${rec.comment ? `<div class="comment">${escapeHtml(rec.comment)}</div>` : ""}
+    ${shortText(rec) ? `<div class="comment">${escapeHtml(shortText(rec))}</div>` : ""}
     ${rec.phone ? `<div class="phone">☎ ${phonesHtml(rec.phone)}</div>` : ""}
-    ${links ? `<div class="links">${links}</div>` : ""}
   </article>`;
 }
 
@@ -800,6 +812,7 @@ $("activeFilters").addEventListener("click", e => {
 })();
 
 loadState();
+fetch("desc.php").then(r => r.ok ? r.json() : {}).then(j => { DESC = j || {}; render(); }).catch(() => {});
 loadData();
 setInterval(() => { if(!document.hidden) loadData(); }, 10 * 60 * 1000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - LAST_LOAD > 2 * 60 * 1000) loadData(); });

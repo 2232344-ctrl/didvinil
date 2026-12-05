@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.31'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.32'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -131,7 +131,7 @@ function card_num($r){ $n = preg_replace('/\D/', '', (string)($r['num'] ?? ''));
 function card_path($r){ $n = card_num($r); return $n ? '/magazyn/'.slugify(display_name($r)).'-'.$n.'/' : ''; }
 function comment_text($r){ return trim(preg_replace('/\s*Оновлено\s+\d{1,2}\.\d{1,2}\.\d{4}\.?\s*$/u', '', (string)$r['comment'])); }
 /* у пошук потрапляють лише повноцінні сторінки: коментар від 150 символів і місто/адреса; решта — noindex */
-function card_indexable($r){ return !is_closed($r) && mb_strlen(comment_text($r)) >= 150 && ($r['city']!=='' || $r['address']!==''); }
+function card_indexable($r){ $l = load_desc()[(string)card_num($r)]['l'] ?? ''; return !is_closed($r) && (mb_strlen(comment_text($r)) >= 150 || mb_strlen((string)$l) >= 300) && ($r['city']!=='' || $r['address']!==''); }
 const LEGAL_LINKS = '<a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a>';
 
 /* Місто на картці: кнопка (посилання на сторінку міста, якщо вона є); адреса — на сторінці компанії */
@@ -142,15 +142,29 @@ function city_buttons($r){
   return $o;
 }
 
+/* Короткі й розширені описи: descriptions.json (кеш desc.php), ключ — номер картки */
+function load_desc(){
+  static $d = null; if ($d !== null) return $d;
+  $path = getenv('VINYL_DESC') ?: __DIR__.'/.vinyl-cache/desc.json';
+  if (!getenv('VINYL_DESC') && (!is_file($path) || time()-filemtime($path) > 600)) {
+    $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off') ? 'https' : 'http';
+    @file_get_contents($proto.'://'.($_SERVER['HTTP_HOST'] ?? 'localhost').dirname($_SERVER['SCRIPT_NAME']).'/desc.php', false, stream_context_create(['http'=>['timeout'=>10]]));
+    clearstatcache();
+  }
+  $j = is_file($path) ? json_decode((string)file_get_contents($path), true) : null;
+  return $d = is_array($j) ? $j : [];
+}
+function short_text($r){
+  $d = load_desc()[(string)card_num($r)] ?? null;
+  if (!empty($d['s'])) return $d['s'];
+  $t = comment_text($r);
+  if (preg_match('/^.{20,}?[.!?](\s|$)/us', $t, $m)) $t = trim($m[0]);
+  if (mb_strlen($t) > 150) $t = preg_replace('/[\s,;:.]+\S*$/u', '', mb_substr($t, 0, 147)).'…';
+  return $t;
+}
+
 function card_html($r, $city){
   $name = display_name($r);
-  $links = ''; $shown = [];
-  foreach ([['website','Сайт'],['telegram','Telegram'],['instagram','Instagram'],['threads','Threads'],['facebook','Facebook'],['tiktok','TikTok'],['youtube','YouTube'],['pinterest','Pinterest'],['viber','Viber'],['whatsapp','WhatsApp'],['discord','Discord'],['email','E-mail']] as [$k,$lab]) {
-    $href = href_for($r[$k], $k); if (!$href) continue;
-    $n = preg_replace('~^https?://(www\.)?~i','', rtrim(strtolower($href),'/')); if (isset($shown[$n])) continue; $shown[$n]=1;
-    $rel = in_array($k, ['website'], true) ? 'noopener' : 'noopener nofollow';
-    $links .= '<a href="'.h($href).'" target="_blank" rel="'.$rel.'">'.h(link_label($href,$lab)).'</a>';
-  }
   $cb = city_buttons($r);
   $loc = $cb ? '<div class="city">'.$cb.'</div>' : '';
   $chips = ''; foreach (norm_tags($r['tags']) as $t) $chips .= '<span class="chip">'.h($t).'</span>';
@@ -163,11 +177,10 @@ function card_html($r, $city){
   $cp = card_path($r); $nameHtml = $cp ? '<a href="'.h($cp).'">'.h($name).'</a>' : h($name);
   $init = preg_match('/[\p{L}\p{N}]/u', $name, $im) ? mb_strtoupper($im[0], 'UTF-8') : '•';
   return '<article class="card">'.($logo ? '<img class="wm" src="'.h($logo).'" alt="" aria-hidden="true" loading="lazy">' : '')
-    .'<div class="card-top"><div class="card-head"><div class="lgwrap" aria-hidden="true"><div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').'</div><div class="card-title"><h3 class="card-name">'.$nameHtml.'</h3>'.$loc.'</div></div><div class="badges">'.$badges.'</div></div>'
+    .'<div class="card-top"><div class="card-head">'.($cp ? '<a class="lgwrap" href="'.h($cp).'" tabindex="-1" aria-hidden="true">' : '<div class="lgwrap" aria-hidden="true">').'<div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').($cp ? '</a>' : '</div>').'<div class="card-title"><h3 class="card-name">'.$nameHtml.'</h3>'.$loc.'</div></div><div class="badges">'.$badges.'</div></div>'
     .($chips?'<div class="chips">'.$chips.'</div>':'')
-    .($r['comment']!==''?'<div class="comment">'.h($r['comment']).'</div>':'')
-    .($ph?'<div class="phone">☎ '.implode(', ', $ph).'</div>':'')
-    .($links?'<div class="links">'.$links.'</div>':'').'</article>';
+    .(($st = short_text($r)) !== '' ? '<div class="comment">'.h($st).'</div>' : '')
+    .($ph?'<div class="phone">☎ '.implode(', ', $ph).'</div>':'').'</article>';
 }
 
 function plural($n, $a, $b, $c){ $m=$n%100; $d=$n%10; return ($m>=11&&$m<=19)?$c:($d===1?$a:(($d>=2&&$d<=4)?$b:$c)); }
@@ -399,6 +412,7 @@ const SEO_CSS = <<<'CSS'
   .citybtn{font:inherit;font-size:12.5px;color:var(--accent-dark);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;text-decoration:none;display:inline-block;margin:0 6px 4px 0;line-height:1.4}
   .citybtn:hover{border-color:var(--accent)}
   .citybtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  a.lgwrap{text-decoration:none;color:inherit;display:block}
   .card-title{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;}
   .card-title .city{margin:0}
   .city{font-size:13px;color:var(--muted);}
