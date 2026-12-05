@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.30'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.31'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -163,8 +163,8 @@ function card_html($r, $city){
   $cp = card_path($r); $nameHtml = $cp ? '<a href="'.h($cp).'">'.h($name).'</a>' : h($name);
   $init = preg_match('/[\p{L}\p{N}]/u', $name, $im) ? mb_strtoupper($im[0], 'UTF-8') : '•';
   return '<article class="card">'.($logo ? '<img class="wm" src="'.h($logo).'" alt="" aria-hidden="true" loading="lazy">' : '')
-    .'<div class="card-top"><div class="card-head"><div class="lgwrap" aria-hidden="true"><div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').'</div><h3 class="card-name">'.$nameHtml.'</h3></div><div class="badges">'.$badges.'</div></div>'
-    .$loc.($chips?'<div class="chips">'.$chips.'</div>':'')
+    .'<div class="card-top"><div class="card-head"><div class="lgwrap" aria-hidden="true"><div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').'</div><div class="card-title"><h3 class="card-name">'.$nameHtml.'</h3>'.$loc.'</div></div><div class="badges">'.$badges.'</div></div>'
+    .($chips?'<div class="chips">'.$chips.'</div>':'')
     .($r['comment']!==''?'<div class="comment">'.h($r['comment']).'</div>':'')
     .($ph?'<div class="phone">☎ '.implode(', ', $ph).'</div>':'')
     .($links?'<div class="links">'.$links.'</div>':'').'</article>';
@@ -399,6 +399,8 @@ const SEO_CSS = <<<'CSS'
   .citybtn{font:inherit;font-size:12.5px;color:var(--accent-dark);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;text-decoration:none;display:inline-block;margin:0 6px 4px 0;line-height:1.4}
   .citybtn:hover{border-color:var(--accent)}
   .citybtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .card-title{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;}
+  .card-title .city{margin:0}
   .city{font-size:13px;color:var(--muted);}
   .city a{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;}
   .city a:hover{color:var(--text, currentColor);text-decoration-style:solid;}

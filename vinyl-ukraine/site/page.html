@@ -138,6 +138,8 @@
   .citybtn{font:inherit;font-size:12.5px;color:var(--accent-dark);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;text-decoration:none;display:inline-block;margin:0 6px 4px 0;line-height:1.4}
   .citybtn:hover{border-color:var(--accent)}
   .citybtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .card-title{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;}
+  .card-title .city{margin:0}
   .city{font-size:13px;color:var(--muted);}
   .city a{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;}
   .city a:hover{color:var(--text, currentColor);text-decoration-style:solid;}
@@ -204,7 +206,7 @@
 <footer>
   Рік створення сайту: 2026. З усіх питань звертайтесь: <a href="mailto:vinyl.help.kiev@gmail.com">vinyl.help.kiev@gmail.com</a>
   <div style="margin-top:6px"><a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a></div>
-  <div class="vu-version" style="margin-top:6px">VU 2.30</div>
+  <div class="vu-version" style="margin-top:6px">VU 2.31</div>
   <div id="visits" style="margin-top:6px" hidden>Відвідувань: <b id="visitsTotal">–</b> · сьогодні: <b id="visitsToday">–</b></div>
 </footer>
 <nav class="seo-links" aria-label="Каталог за містами та категоріями">
@@ -507,7 +509,10 @@ function cardHtml(rec){
     <div class="card-top">
       <div class="card-head">
         <div class="lgwrap" aria-hidden="true"><div class="lgl">${escapeHtml(logoInitial(rec.displayName))}</div>${logo ? `<img class="lg" src="${escapeHtml(logo)}" alt="" loading="lazy">` : ""}</div>
-        <h2 class="card-name">${cardPath(rec) ? `<a href="${escapeHtml(cardPath(rec))}">${escapeHtml(rec.displayName)}</a>` : escapeHtml(rec.displayName)}</h2>
+        <div class="card-title">
+          <h2 class="card-name">${cardPath(rec) ? `<a href="${escapeHtml(cardPath(rec))}">${escapeHtml(rec.displayName)}</a>` : escapeHtml(rec.displayName)}</h2>
+          ${locHtml(rec)}
+        </div>
       </div>
       <div class="badges">
         ${rec.discount ? `<span class="discount-badge">${escapeHtml(discountText(rec.discount))}</span>` : ""}
@@ -515,7 +520,6 @@ function cardHtml(rec){
         ${isOn(rec.verified) ? `<button type="button" class="tag-badge ver-badge${selectedFlags.has("verified") ? " active" : ""}" data-flag="verified">перевірено</button>` : ""}
       </div>
     </div>
-    ${locHtml(rec)}
     ${rec.tagList.length ? `<div class="chips">${rec.tagList.map(t => `<button type="button" class="chip${selectedTags.has(t.toLowerCase()) ? " active" : ""}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}</div>` : ""}
     ${rec.comment ? `<div class="comment">${escapeHtml(rec.comment)}</div>` : ""}
     ${rec.phone ? `<div class="phone">☎ ${phonesHtml(rec.phone)}</div>` : ""}
