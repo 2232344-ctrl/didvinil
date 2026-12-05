@@ -209,7 +209,7 @@
 <footer>
   Рік створення сайту: 2026. З усіх питань звертайтесь: <a href="mailto:vinyl.help.kiev@gmail.com">vinyl.help.kiev@gmail.com</a>
   <div style="margin-top:6px"><a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a></div>
-  <div class="vu-version" style="margin-top:6px">VU 2.35</div>
+  <div class="vu-version" style="margin-top:6px">VU 2.36</div>
   <div id="visits" style="margin-top:6px" hidden>Відвідувань: <b id="visitsTotal">–</b> · сьогодні: <b id="visitsToday">–</b></div>
 </footer>
 <nav class="seo-links" aria-label="Каталог за містами та категоріями">
@@ -351,11 +351,11 @@ function labelFor(href, fallback){
   if(/docs\.google\.com$/.test(host)) return "Таблиця";
   return fallback;
 }
-function phonesHtml(str){
+function phonesHtml(str, max){
   return String(str).split(/[,;\/]/).map(x => x.trim()).filter(Boolean).map(x => {
     const t = telHref(x);
     return t ? `<a href="${escapeHtml(t)}">${escapeHtml(x)}</a>` : escapeHtml(x);
-  }).join(", ");
+  }).slice(0, max || 99).join(", ");
 }
 function telHref(p){
   let d = p.replace(/[^\d+]/g,"");
@@ -537,7 +537,7 @@ function cardHtml(rec){
     </div>
     ${rec.tagList.length ? `<div class="chips">${rec.tagList.map(t => `<button type="button" class="chip${selectedTags.has(t.toLowerCase()) ? " active" : ""}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}</div>` : ""}
     ${shortText(rec) ? `<div class="comment">${escapeHtml(shortText(rec))}</div>` : ""}
-    ${rec.phone ? `<div class="phone">☎ ${phonesHtml(rec.phone)}</div>` : ""}
+    ${rec.phone ? `<div class="phone">☎ ${phonesHtml(rec.phone, 2)}</div>` : ""}
   </article>`;
 }
 

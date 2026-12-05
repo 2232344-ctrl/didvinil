@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.35'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.36'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -180,7 +180,7 @@ function card_html($r, $city){
     .'<div class="card-top"><div class="card-head">'.($cp ? '<a class="lgwrap" href="'.h($cp).'" tabindex="-1" aria-hidden="true">' : '<div class="lgwrap" aria-hidden="true">').'<div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').($cp ? '</a>' : '</div>').'<div class="card-title"><h3 class="card-name">'.$nameHtml.'</h3>'.$loc.'</div></div><div class="badges">'.$badges.'</div></div>'
     .($chips?'<div class="chips">'.$chips.'</div>':'')
     .(($st = short_text($r)) !== '' ? '<div class="comment">'.h($st).'</div>' : '')
-    .($ph?'<div class="phone">☎ '.implode(', ', $ph).'</div>':'').'</article>';
+    .($ph?'<div class="phone">☎ '.implode(', ', array_slice($ph, 0, 2)).'</div>':'').'</article>';
 }
 
 function plural($n, $a, $b, $c){ $m=$n%100; $d=$n%10; return ($m>=11&&$m<=19)?$c:($d===1?$a:(($d>=2&&$d<=4)?$b:$c)); }
