@@ -25,7 +25,19 @@ $dd = load_desc()[(string)$num] ?? [];
 $longText = trim((string)($dd['l'] ?? ''));
 $logo = safe_logo($rec['logo'] ?? '');
 $locs = loc_lines($rec, '');
-$mapQ = $locs ? $locs[0] : trim($name.' '.$city);
+/* окремі точки: [місто, текст адреси, позначка «зачинено», підпис, запит для карти]; для кількох адрес — окремі кнопки маршруту */
+$ents = [];
+foreach (array_filter(array_map('trim', explode(';', $rec['address']))) as $x) {
+  $c = $cities[0] ?? ''; $t = $x;
+  if (preg_match('/^([^:]{2,30}):\s*(.+)$/u', $x, $m) && in_array(trim($m[1]), $cities, true)) { $c = trim($m[1]); $t = trim($m[2]); }
+  $note = '';
+  if (preg_match('/\s*\(\s*((?:тимчасово\s+)?зачинен[оа])\s*\)\s*$/ui', $t, $mm)) { $note = mb_strtolower(trim($mm[1])); $t = trim(preg_replace('/\s*\(\s*(?:тимчасово\s+)?зачинен[оа]\s*\)\s*$/ui', '', $t)); }
+  $lab = ($c ? $c.', ' : '').$t;
+  $ents[] = ['city'=>$c, 'label'=>$lab, 'note'=>$note, 'q'=>$lab];
+}
+foreach ($cities as $c) { $has = false; foreach ($ents as $e) if ($e['city']===$c) $has = true; if (!$has) $ents[] = ['city'=>$c, 'label'=>$c, 'note'=>'', 'q'=>trim($name.' '.$c)]; }
+if (!$ents) $ents[] = ['city'=>'', 'label'=>$name, 'note'=>'', 'q'=>trim($name)];
+$mapQ = $ents[0]['q'];
 
 /* посилання на соцмережі й сайти */
 $links = []; $shown = []; $sameAs = [];
@@ -70,7 +82,7 @@ if ($sameAs) $ld['sameAs'] = array_values(array_unique($sameAs));
 if ($city || $rec['address']!=='') {
   $addr = ['@type'=>'PostalAddress','addressCountry'=>'UA'];
   if ($city) $addr['addressLocality'] = $city;
-  if ($locs) { $l0 = $rec['address']!=='' ? preg_replace('/^[^:]{2,30}:\s*/u', '', trim(explode(';', $rec['address'])[0])) : ''; if ($l0!=='') $addr['streetAddress'] = $l0; }
+  if ($locs) { $l0 = $rec['address']!=='' ? preg_replace('/^[^:]{2,30}:\s*/u', '', trim(explode(';', $rec['address'])[0])) : ''; if ($l0!=='') $addr['streetAddress'] = trim(preg_replace('/\s*\(\s*(?:тимчасово\s+)?зачинен[оа]\s*\)\s*$/ui', '', $l0)); }
   $ld['address'] = $addr;
 }
 $crumbs = [['Довідник', SITE.'/']];
@@ -108,12 +120,22 @@ ob_start(); ?>
   <?php if ($mapQ !== ''): ?>
   <div class="box">
     <h3>Як дістатись</h3>
-    <?php foreach (($locs ?: [$mapQ]) as $l): ?><div class="row"><a href="<?=h(map_url($l))?>" target="_blank" rel="noopener">📍 <?=h($l)?></a></div><?php endforeach; ?>
+    <?php $multi = count($ents) > 1; foreach ($ents as $e): $rv = trim($name.' '.$e['city']); ?>
+    <div class="row"><a href="<?=h(map_url($e['q']))?>" target="_blank" rel="noopener">📍 <?=h($e['label'])?></a><?php if ($e['note']): ?> <span class="muted">— <?=h($e['note'])?></span><?php endif; ?></div>
+    <?php if ($multi): ?>
+    <div class="btns" style="margin-bottom:10px">
+      <a href="https://www.google.com/maps/dir/?api=1&destination=<?=h(rawurlencode($e['q']))?>" target="_blank" rel="noopener">Маршрут</a>
+      <a href="<?=h(map_url($e['q']))?>" target="_blank" rel="noopener">Відкрити в Google Картах</a>
+      <a href="<?=h(map_url($rv))?>" target="_blank" rel="noopener">Відгуки в Google</a>
+    </div>
+    <?php endif; endforeach; ?>
+    <?php if (!$multi): $e = $ents[0]; ?>
     <div class="btns">
       <a href="https://www.google.com/maps/dir/?api=1&destination=<?=h(rawurlencode($mapQ))?>" target="_blank" rel="noopener">Маршрут</a>
       <a href="<?=h(map_url($mapQ))?>" target="_blank" rel="noopener">Відкрити в Google Картах</a>
       <a href="<?=h(map_url(trim($name.' '.$city)))?>" target="_blank" rel="noopener">Відгуки в Google</a>
     </div>
+    <?php endif; ?>
   </div>
   <?php endif; ?>
 
