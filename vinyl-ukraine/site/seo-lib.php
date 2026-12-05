@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.29'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.30'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -134,6 +134,14 @@ function comment_text($r){ return trim(preg_replace('/\s*Оновлено\s+\d{1
 function card_indexable($r){ return !is_closed($r) && mb_strlen(comment_text($r)) >= 150 && ($r['city']!=='' || $r['address']!==''); }
 const LEGAL_LINKS = '<a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a>';
 
+/* Місто на картці: кнопка (посилання на сторінку міста, якщо вона є); адреса — на сторінці компанії */
+function city_slug($c){ foreach (CITIES as $slug=>$v) if ($v[0] === $c) return $slug; return ''; }
+function city_buttons($r){
+  $o = '';
+  foreach (split_cities($r['city']) as $c) { $sl = city_slug($c); $o .= $sl ? '<a class="citybtn" href="/vinil/'.h($sl).'/" title="Усі заклади: '.h($c).'">📍 '.h($c).'</a>' : '<span class="citybtn" style="cursor:default">📍 '.h($c).'</span>'; }
+  return $o;
+}
+
 function card_html($r, $city){
   $name = display_name($r);
   $links = ''; $shown = [];
@@ -143,9 +151,8 @@ function card_html($r, $city){
     $rel = in_array($k, ['website'], true) ? 'noopener' : 'noopener nofollow';
     $links .= '<a href="'.h($href).'" target="_blank" rel="'.$rel.'">'.h(link_label($href,$lab)).'</a>';
   }
-  $loc = '';
-  foreach (loc_lines($r, $city) as $l) $loc .= '📍 <a href="'.h(map_url($l)).'" target="_blank" rel="noopener" title="Відкрити на карті Google">'.h($l).'</a><br>';
-  $loc = $loc ? '<div class="city">'.substr($loc, 0, -4).'</div>' : '';
+  $cb = city_buttons($r);
+  $loc = $cb ? '<div class="city">'.$cb.'</div>' : '';
   $chips = ''; foreach (norm_tags($r['tags']) as $t) $chips .= '<span class="chip">'.h($t).'</span>';
   $ph = [];
   if ($r['phone']!=='') foreach (array_filter(array_map('trim', preg_split('~[,;/]~', $r['phone']))) as $p) { $t = tel_href($p); $ph[] = $t ? '<a href="'.h($t).'">'.h($p).'</a>' : h($p); }
@@ -389,6 +396,9 @@ const SEO_CSS = <<<'CSS'
   .rec-badge{background:rgba(224,169,65,.25);color:var(--accent-dark);border-color:var(--pin-border);}
   .ver-badge{background:rgba(46,139,87,.15);color:var(--green);border-color:var(--green);}
   .discount-badge{color:#fff;background:var(--green);border-radius:6px;}
+  .citybtn{font:inherit;font-size:12.5px;color:var(--accent-dark);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;text-decoration:none;display:inline-block;margin:0 6px 4px 0;line-height:1.4}
+  .citybtn:hover{border-color:var(--accent)}
+  .citybtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
   .city{font-size:13px;color:var(--muted);}
   .city a{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;}
   .city a:hover{color:var(--text, currentColor);text-decoration-style:solid;}

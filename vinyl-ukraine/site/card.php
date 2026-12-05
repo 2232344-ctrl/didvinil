@@ -91,6 +91,7 @@ ob_start(); ?>
       </div>
     </div>
   </div>
+  <?php if (city_buttons($rec)): ?><div class="city" style="margin-bottom:6px"><?=city_buttons($rec)?></div><?php endif; ?>
   <?php if ($tags): ?><div class="chips" style="margin-bottom:6px"><?php foreach ($tags as $t) echo '<span class="chip">'.h($t).'</span>'; ?></div><?php endif; ?>
   <?php if ($comment !== ''): ?><p class="lead"><?=h($comment)?></p><?php endif; ?>
 
@@ -104,7 +105,7 @@ ob_start(); ?>
   <?php if ($mapQ !== ''): ?>
   <div class="box">
     <h3>Як дістатись</h3>
-    <div class="row"><a href="<?=h(map_url($mapQ))?>" target="_blank" rel="noopener">📍 <?=h($mapQ)?></a></div>
+    <?php foreach (($locs ?: [$mapQ]) as $l): ?><div class="row"><a href="<?=h(map_url($l))?>" target="_blank" rel="noopener">📍 <?=h($l)?></a></div><?php endforeach; ?>
     <div class="btns">
       <a href="https://www.google.com/maps/dir/?api=1&destination=<?=h(rawurlencode($mapQ))?>" target="_blank" rel="noopener">Маршрут</a>
       <a href="<?=h(map_url($mapQ))?>" target="_blank" rel="noopener">Відкрити в Google Картах</a>

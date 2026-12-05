@@ -135,6 +135,9 @@
   .rec-badge{background:rgba(224,169,65,.25);color:var(--accent-dark);border-color:var(--pin-border);}
   .ver-badge{background:rgba(46,139,87,.15);color:var(--green);border-color:var(--green);}
   .discount-badge{color:#fff;background:var(--green);border-radius:6px;}
+  .citybtn{font:inherit;font-size:12.5px;color:var(--accent-dark);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;text-decoration:none;display:inline-block;margin:0 6px 4px 0;line-height:1.4}
+  .citybtn:hover{border-color:var(--accent)}
+  .citybtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
   .city{font-size:13px;color:var(--muted);}
   .city a{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;}
   .city a:hover{color:var(--text, currentColor);text-decoration-style:solid;}
@@ -201,7 +204,7 @@
 <footer>
   Рік створення сайту: 2026. З усіх питань звертайтесь: <a href="mailto:vinyl.help.kiev@gmail.com">vinyl.help.kiev@gmail.com</a>
   <div style="margin-top:6px"><a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a></div>
-  <div class="vu-version" style="margin-top:6px">VU 2.29</div>
+  <div class="vu-version" style="margin-top:6px">VU 2.30</div>
   <div id="visits" style="margin-top:6px" hidden>Відвідувань: <b id="visitsTotal">–</b> · сьогодні: <b id="visitsToday">–</b></div>
 </footer>
 <nav class="seo-links" aria-label="Каталог за містами та категоріями">
@@ -418,6 +421,7 @@ function normalize(records){
       // телефон, що з'їхав у колонку коментаря/міста
       if(!r.phone && isPhoneLike(r.comment)){ r.phone = r.comment; r.comment = ""; }
       r.city = normCity(r.city);
+      r.cityList = (r.city || "").split(/[,;]/).map(x => x.trim()).filter(Boolean);
       r.tagList = normTags(r.tags);
       // дата останньої зміни: «Оновлено дд.мм.рррр.» в кінці коментаря піднімає картку вгору
       const um = (r.comment||"").match(/Оновлено\s+(\d{1,2})\.(\d{1,2})\.(\d{4})/i);
@@ -452,6 +456,7 @@ const $ = id => document.getElementById(id);
 
 let RECORDS = [];
 const selectedTags = new Set();
+const selectedCities = new Set();  /* фільтр за містом (кілька міст: «або») */
 const selectedFlags = new Set();
 const FRESH_DAYS = 3;  // скільки днів змінена картка тримається нагорі
 const FLAG_LABELS = {recommend:"рекомендовано", verified:"перевірено"};
@@ -518,22 +523,15 @@ function cardHtml(rec){
   </article>`;
 }
 
-const mapUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+/* На картці лише місто, кнопкою-фільтром; адреса — на сторінці компанії */
 function locHtml(rec){
-  const cities = (rec.city || "").split(/[,;]/).map(x => x.trim()).filter(Boolean);
-  if(!cities.length && !rec.address) return "";
-  const ents = (rec.address || "").split(";").map(x => x.trim()).filter(Boolean).map(x => {
-    const m = /^([^:]{2,30}):\s*(.+)$/.exec(x);
-    if(m && cities.includes(m[1].trim())) return {c:m[1].trim(), t:m[2].trim()};
-    return {c:cities[0] || "", t:x};
-  });
-  const link = (url, txt) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="Відкрити на карті Google">${escapeHtml(txt)}</a>`;
-  const lines = ents.map(e => { const txt = (e.c ? e.c + ", " : "") + e.t; return link(mapUrl(txt), txt); });
-  cities.forEach(c => { if(!ents.some(e => e.c === c)) lines.push(link(mapUrl(rec.displayName + " " + c), c)); });
-  return `<div class="city">${lines.map(l => "📍 " + l).join("<br>")}</div>`;
+  const cities = rec.cityList || [];
+  if(!cities.length) return "";
+  return `<div class="city">${cities.map(c => `<button type="button" class="citybtn${selectedCities.has(c.toLowerCase()) ? " active" : ""}" data-city="${escapeHtml(c)}" title="Показати лише: ${escapeHtml(c)}">📍 ${escapeHtml(c)}</button>`).join("")}</div>`;
 }
 
 function matches(rec, terms){
+  if(selectedCities.size && !(rec.cityList || []).some(c => selectedCities.has(c.toLowerCase()))) return false;
   for(const f of selectedFlags) if(!isOn(rec[f])) return false;
   if(selectedTags.size){
     const have = rec.tagList.map(t => t.toLowerCase());
@@ -542,12 +540,14 @@ function matches(rec, terms){
   return terms.every(t => rec.searchText.includes(t));
 }
 
+function cityLabel(c){ const r = RECORDS.find(x => (x.cityList || []).some(y => y.toLowerCase() === c)); return r ? r.cityList.find(y => y.toLowerCase() === c) : c; }
 function renderActiveFilters(){
   const wrap = $("activeFilters");
-  if(!selectedTags.size && !selectedFlags.size){ wrap.style.display = "none"; wrap.innerHTML = ""; return; }
+  if(!selectedTags.size && !selectedFlags.size && !selectedCities.size){ wrap.style.display = "none"; wrap.innerHTML = ""; return; }
   wrap.style.display = "flex";
   const pill = (label, attr) => `<span class="filter-pill">${escapeHtml(label)}<button type="button" class="pill-x" ${attr} aria-label="Прибрати фільтр">×</button></span>`;
   wrap.innerHTML =
+    [...selectedCities].map(c => pill("📍 " + (cityLabel(c)), `data-city="${escapeHtml(c)}"`)).join("") +
     [...selectedFlags].map(f => pill(FLAG_LABELS[f], `data-flag="${f}"`)).join("") +
     [...selectedTags].map(t => pill(t, `data-tag="${escapeHtml(t)}"`)).join("") +
     `<button type="button" class="clear-filters" id="clearFiltersBtn">Скинути фільтри</button>`;
@@ -578,6 +578,7 @@ function saveState(){
   if(q) p.set("q", q);
   if(selectedTags.size) p.set("tags", [...selectedTags].join("|"));
   if(selectedFlags.size) p.set("flags", [...selectedFlags].join("|"));
+  if(selectedCities.size) p.set("city", [...selectedCities].join("|"));
   const s = p.toString();
   try{ history.replaceState(null, "", s ? "#" + s : location.pathname + location.search); }catch(e){}
 }
@@ -585,6 +586,7 @@ function loadState(){
   const p = new URLSearchParams(location.hash.slice(1));
   $("searchInput").value = p.get("q") || "";
   (p.get("tags")||"").split("|").filter(Boolean).slice(0,MAX_TAG_FILTERS).forEach(t => selectedTags.add(t.toLowerCase()));
+  (p.get("city")||"").split("|").filter(Boolean).forEach(c => selectedCities.add(c.toLowerCase()));
   (p.get("flags")||"").split("|").filter(f => FLAG_LABELS[f]).forEach(f => selectedFlags.add(f));
 }
 
@@ -618,7 +620,7 @@ function render(){
   const pi = list.findIndex(r => r.displayName.trim().toLowerCase() === PIN_NAME.toLowerCase());
   if(pi > 0) list.unshift(list.splice(pi,1)[0]);
 
-  const filtered = q || selectedTags.size || selectedFlags.size;
+  const filtered = q || selectedTags.size || selectedFlags.size || selectedCities.size;
   $("resultsCount").textContent = filtered ? `Знайдено: ${list.length}` : `Показано всі: ${list.length}`;
   renderActiveFilters();
   renderQuick();
@@ -629,7 +631,7 @@ function render(){
 }
 
 function resetFilters(){
-  selectedTags.clear(); selectedFlags.clear();
+  selectedTags.clear(); selectedFlags.clear(); selectedCities.clear();
   $("searchInput").value = "";
   render();
 }
@@ -733,6 +735,12 @@ $("grid").addEventListener("click", e => {
     selectedFlags.has(f) ? selectedFlags.delete(f) : selectedFlags.add(f);
     render(); return;
   }
+  const cityBtn = e.target.closest(".citybtn");
+  if(cityBtn){
+    const c = (cityBtn.dataset.city || "").toLowerCase();
+    selectedCities.has(c) ? selectedCities.delete(c) : selectedCities.add(c);
+    render(); return;
+  }
   const chip = e.target.closest(".chip"); if(!chip) return;
   const tag = (chip.dataset.tag || "").toLowerCase(); if(!tag) return;
   if(selectedTags.has(tag)) selectedTags.delete(tag);
@@ -750,7 +758,8 @@ $("grid").addEventListener("click", e => {
 $("activeFilters").addEventListener("click", e => {
   if(e.target.id === "clearFiltersBtn"){ resetFilters(); return; }
   const btn = e.target.closest(".pill-x"); if(!btn) return;
-  if(btn.dataset.flag) selectedFlags.delete(btn.dataset.flag);
+  if(btn.dataset.city) selectedCities.delete(btn.dataset.city);
+  else if(btn.dataset.flag) selectedFlags.delete(btn.dataset.flag);
   else selectedTags.delete(btn.dataset.tag);
   render();
 });
