@@ -1172,7 +1172,8 @@
   ]
  },
  "r0038": {
-  "mod": 1796372457676,
+  "hidden": false,
+  "mod": 1796435299134,
   "ord": 38,
   "v": [
    "04.12.2026 10:21:00",
@@ -1190,13 +1191,13 @@
    "",
    "hardyvinyl@hardyvinyl.com",
    "",
+   "1",
    "",
    "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/r0038.png",
    "",
    "",
-   "",
-   "",
-   "",
+   "04.12.2026",
    "",
    ""
   ]
@@ -6398,12 +6399,12 @@
  },
  "nsoundspaceua": {
   "hidden": false,
-  "mod": 1796387100000,
+  "mod": 1796387074445,
   "ord": 211,
   "v": [
    "04.12.2026 14:23:00",
    "",
-   "SOUNDSPACE UA",
+   "SOUNDSPACE",
    "продаж, акустика, підсилювачі, мікрофони, мікшери, професійний звук, шоу-рум",
    "https://soundspace.com.ua/",
    "",
