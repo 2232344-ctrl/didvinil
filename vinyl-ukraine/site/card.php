@@ -164,7 +164,7 @@ ob_start(); ?>
 <?php $body = ob_get_clean();
 
 render_page([
-  'title'=>$title, 'desc'=>$desc, 'url'=>$url, 
+  'title'=>$title, 'desc'=>$desc, 'url'=>$url, 'image'=>($logo ?: null),
   'noindex'=>!card_indexable($rec),
   'ld'=>['@context'=>'https://schema.org','@graph'=>[$bc, $ld]],
   'crumbs'=>$crumbHtml, 'body'=>$body,
