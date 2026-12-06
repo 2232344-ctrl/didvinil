@@ -6,6 +6,10 @@ RewriteEngine On
 RewriteCond %{THE_REQUEST} \s/index\.(html|php)[\s?] [NC]
 RewriteRule ^index\.(html|php)$ / [R=301,L]
 
+# адреса без слеша в кінці -> 301 на адресу зі слешем (одна адреса для пошуковиків)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(sitemap|uhoda|konfidentsiinist|vinil/[a-z-]+|katalog/[a-z0-9-]+|katalog/[a-z0-9-]+/[a-z-]+|magazyn/[a-z0-9-]+)$ /$1/ [R=301,L]
+
 # адреси SEO-сторінок
 RewriteRule ^vinil/([a-z-]+)/?$ city.php?c=$1 [L,QSA]
 RewriteRule ^katalog/([a-z0-9-]+)/?$ category.php?k=$1 [L,QSA]
