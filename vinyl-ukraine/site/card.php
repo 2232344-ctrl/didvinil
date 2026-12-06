@@ -106,6 +106,7 @@ ob_start(); ?>
       </div>
     </div>
   </div>
+  <?php if ($tags): ?><p style="color:var(--muted);font-size:14px;margin:0 0 10px">Категорії: <?=h(implode(', ', $tags))?>.</p><?php endif; ?>
   <?php if ($comment !== ''): ?><p class="lead"><?=h($comment)?></p><?php endif; ?>
 
   <div class="box">
