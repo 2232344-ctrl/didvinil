@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.39'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.40'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -462,6 +462,11 @@ const SEO_CSS = <<<'CSS'
   .detail .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .detail .btns a,.detail .btns button{font-family:inherit;font-size:13px;text-decoration:none;color:var(--accent-dark);border:1px solid var(--border);background:var(--card-bg);padding:8px 12px;border-radius:10px;cursor:pointer}
   .detail .btns a:hover,.detail .btns button:hover{border-color:var(--accent)}
+  .detail .btns.soc{gap:10px;margin:12px 0 4px}
+  .detail .btns.soc a{background:var(--accent);border-color:var(--accent);color:#fff;font-size:14.5px;font-weight:600;padding:10px 16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .detail .btns.soc a:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  :root[data-theme="dark"] .detail .btns.soc a{color:#181613}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .detail .btns.soc a{color:#181613}}
   .detail .mapbox{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--border);min-height:90px}
   .detail .mapbox iframe{display:block;width:100%;height:320px;border:0}
   .detail ul.sim{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
