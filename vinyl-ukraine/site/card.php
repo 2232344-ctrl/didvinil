@@ -106,8 +106,6 @@ ob_start(); ?>
       </div>
     </div>
   </div>
-  <?php if (city_buttons($rec)): ?><div class="city" style="margin-bottom:6px"><?=city_buttons($rec)?></div><?php endif; ?>
-  <?php if ($tags): ?><div class="chips" style="margin-bottom:6px"><?php foreach ($tags as $t) echo '<span class="chip">'.h($t).'</span>'; ?></div><?php endif; ?>
   <?php if ($comment !== ''): ?><p class="lead"><?=h($comment)?></p><?php endif; ?>
 
   <div class="box">
