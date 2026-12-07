@@ -17,6 +17,7 @@ ob_start(); ?>
   .ktools select,.ktools button{font-family:inherit;font-size:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);cursor:pointer}
   .ktools button:hover,.ktools select:hover{border-color:var(--accent)}
   .kmap{height:78vh;min-height:420px;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:8px 0;background:var(--card-bg)}
+  .kdark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
   .kinfo{color:var(--muted);font-size:13.5px;margin:6px 0}
   .kpin{width:30px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
   .leaflet-popup-content{margin:12px 14px;min-width:190px;font-family:inherit}
@@ -42,24 +43,22 @@ ob_start(); ?>
 <div id="kmap" class="kmap" aria-label="Карта компаній"></div>
 <p class="kinfo" id="kinfo">Завантаження карти…</p>
 <noscript><p class="kinfo">Для карти потрібен JavaScript. Усі компанії є в <a href="/">списку довідника</a>.</p></noscript>
-<p class="kinfo">Карта © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>. Положення маркерів визначається автоматично за адресою і може бути наближеним.</p>
+<p class="kinfo">Карта © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Положення маркерів визначається автоматично за адресою і може бути наближеним.</p>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
 (function(){
   var root = document.documentElement;
   var map = L.map('kmap', {scrollWheelZoom:false, zoomControl:true, tap:true}).setView([49.0, 31.4], 6);
-  var tiles = null;
+  var mapEl = document.getElementById('kmap');
   function isDark(){ var d = root.getAttribute('data-theme'); return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
-  function setTiles(){
-    if (tiles) map.removeLayer(tiles);
-    tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (isDark() ? 'dark_all' : 'rastertiles/voyager') + '/{z}/{x}/{y}{r}.png', {
-      subdomains:'abcd', maxZoom:19, detectRetina:false,
-      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-    }).addTo(map);
-  }
-  setTiles();
-  new MutationObserver(setTiles).observe(root, {attributes:true, attributeFilter:['data-theme']});
+  function setTheme(){ mapEl.classList.toggle('kdark', isDark()); }
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19, detectRetina:true,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+  setTheme();
+  new MutationObserver(setTheme).observe(root, {attributes:true, attributeFilter:['data-theme']});
   var cluster = L.markerClusterGroup({showCoverageOnHover:false, maxClusterRadius:45, spiderfyOnMaxZoom:true});
   map.addLayer(cluster);
   var all = [], fitted = false, rounds = 0, sel = document.getElementById('kcity');
