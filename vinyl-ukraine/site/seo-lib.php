@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.41'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.42'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -132,7 +132,7 @@ function card_path($r){ $n = card_num($r); return $n ? '/magazyn/'.slugify(displ
 function comment_text($r){ return trim(preg_replace('/\s*Оновлено\s+\d{1,2}\.\d{1,2}\.\d{4}\.?\s*$/u', '', (string)$r['comment'])); }
 /* у пошук потрапляють лише повноцінні сторінки: коментар від 150 символів і місто/адреса; решта — noindex */
 function card_indexable($r){ $l = load_desc()[(string)card_num($r)]['l'] ?? ''; return !is_closed($r) && (mb_strlen(comment_text($r)) >= 150 || mb_strlen((string)$l) >= 300) && ($r['city']!=='' || $r['address']!==''); }
-const LEGAL_LINKS = '<a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a>';
+const LEGAL_LINKS = '<a href="/karta/">Карта</a> · <a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a>';
 
 /* Місто на картці: кнопка (посилання на сторінку міста, якщо вона є); адреса — на сторінці компанії */
 function city_slug($c){ foreach (CITIES as $slug=>$v) if ($v[0] === $c) return $slug; return ''; }

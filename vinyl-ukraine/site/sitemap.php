@@ -7,6 +7,7 @@ header('Cache-Control: public, max-age=3600');
 echo '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 function u($p,$f,$pr){ echo '<url><loc>'.SITE.$p.'</loc><changefreq>'.$f.'</changefreq><priority>'.$pr.'</priority></url>'."\n"; }
 u('/','daily','1.0');
+u('/karta/','weekly','0.6');
 foreach (CITIES as $slug=>$c) if (($cc[$c[0]] ?? 0) >= MIN_CARDS) u('/vinil/'.$slug.'/','weekly','0.8');
 foreach (CATS as $k=>$_) {
   if (count(cat_rows($rows,$k)) >= MIN_CARDS) u('/katalog/'.$k.'/','weekly','0.7');

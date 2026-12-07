@@ -10,3 +10,7 @@
   VU 2.27: https://vinil.in.ua/magazyn/didvinil-1/ , /uhoda/ , /konfidentsiinist/ мають відкриватись; /sitemap/ містить адреси /magazyn/.
   Google Analytics: у consent.js вписати GA_ID (G-XXXXXXXXXX), доки порожній — аналітики й банера немає.
   Володілець даних: у legal.php константа LEGAL_OWNER (поки порожня).
+
+VU 2.42 (карта /karta/): додати нові файли karta.php і geo.php; htaccess.txt -> .htaccess (замінити). Папка .vinyl-cache має бути доступна для запису
+  (там уже кеш data.csv): у ній створиться geo.json з координатами. Перевірка: відкрити /karta/ — точки з'являються поступово (до 3 адрес за запит).
+  Якщо хостинг блокує вихідні запити до nominatim.openstreetmap.org, карта покаже лише вже збережені координати.
