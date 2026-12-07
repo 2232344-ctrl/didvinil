@@ -38,7 +38,7 @@ function geo_entries(){
       $query1 = implode(', ', array_filter([$q1, $city, 'Україна'], fn($z)=>$z!==''));
       $query2 = implode(', ', array_filter([$q2, $city, 'Україна'], fn($z)=>$z!==''));
       $key = md5(mb_strtolower($query1, 'UTF-8'));
-      $out[] = ['key'=>$key, 'name'=>display_name($r), 'url'=>$path, 'label'=>($c ? $c.', ' : '').$t, 'closed'=>$closed, 'q1'=>$query1, 'q2'=>$query2];
+      $out[] = ['key'=>$key, 'name'=>display_name($r), 'url'=>$path, 'label'=>($c ? $c.', ' : '').$t, 'closed'=>$closed, 'city'=>$c, 'logo'=>safe_logo($r['logo'] ?? ''), 'q1'=>$query1, 'q2'=>$query2];
     }
   }
   return $out;
@@ -99,7 +99,7 @@ if (!empty($_GET['fill'])) {
 $points = []; $pending = 0; $seen = [];
 foreach ($entries as $e) {
   $c = $cache[$e['key']] ?? null;
-  if ($c && isset($c['lat'])) $points[] = ['lat'=>$c['lat'], 'lng'=>$c['lng'], 'name'=>$e['name'], 'url'=>$e['url'], 'label'=>$e['label'], 'closed'=>$e['closed']];
+  if ($c && isset($c['lat'])) $points[] = ['lat'=>$c['lat'], 'lng'=>$c['lng'], 'name'=>$e['name'], 'url'=>$e['url'], 'label'=>$e['label'], 'closed'=>$e['closed'], 'city'=>$e['city'], 'logo'=>$e['logo']];
   elseif (!isset($seen[$e['key']]) && $need($e)) { $pending++; }
   $seen[$e['key']] = 1;
 }
