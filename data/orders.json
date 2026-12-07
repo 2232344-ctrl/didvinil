@@ -1,5 +1,5 @@
 {
- "generated": "06.12.2026 23:23",
+ "generated": "07.12.2026 08:37",
  "orders": [
   {
    "number": 53,
@@ -8,16 +8,6 @@
    "brand": "Denon",
    "model": "DP-47F",
    "status": "Готово до видачі",
-   "eta": "",
-   "updated": "06.12.2026"
-  },
-  {
-   "number": 49,
-   "date": "23.11.2026",
-   "type": "програвач",
-   "brand": "Dual",
-   "model": "CS 741 Q",
-   "status": "Доставка клієнту",
    "eta": "",
    "updated": "06.12.2026"
   },
