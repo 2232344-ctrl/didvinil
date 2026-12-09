@@ -1236,6 +1236,8 @@
   "mod": 1796637865012
  },
  "r0040": {
+  "hidden": false,
+  "mod": 1796780864013,
   "ord": 40,
   "v": [
    "08.12.2026 09:45:00",
@@ -1253,20 +1255,20 @@
    "",
    "info@gromofon.com",
    "",
+   "1",
    "",
    "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/r0040.png",
    "",
    "",
-   "",
-   "",
-   "",
+   "08.12.2026",
    "",
    "Київ: просп. Повітряних Сил, 33/2"
-  ],
-  "hidden": false,
-  "mod": 1796715900000
+  ]
  },
  "r0041": {
+  "hidden": false,
+  "mod": 1796780864038,
   "ord": 41,
   "v": [
    "18.10.2026 19:52:46",
@@ -1287,7 +1289,7 @@
    "",
    "",
    "",
-   "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/r0041.png",
    "",
    "",
    "",
