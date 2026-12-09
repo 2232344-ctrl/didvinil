@@ -1,6 +1,16 @@
 {
- "generated": "07.12.2026 08:37",
+ "generated": "09.12.2026 10:11",
  "orders": [
+  {
+   "number": 66,
+   "date": "09.12.2026",
+   "type": "програвач",
+   "brand": "Lenco",
+   "model": "LS-600",
+   "status": "Звернення",
+   "eta": "",
+   "updated": "09.12.2026"
+  },
   {
    "number": 53,
    "date": "26.11.2026",
