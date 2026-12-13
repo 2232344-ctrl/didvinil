@@ -209,7 +209,7 @@
 <footer>
   Рік створення сайту: 2026. З усіх питань звертайтесь: <a href="mailto:vinyl.help.kiev@gmail.com">vinyl.help.kiev@gmail.com</a>
   <div style="margin-top:6px"><a href="/karta/">Карта</a> · <a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a></div>
-  <div class="vu-version" style="margin-top:6px">VU 2.45</div>
+  <div class="vu-version" style="margin-top:6px">VU 2.46</div>
   <div id="visits" style="margin-top:6px" hidden>Відвідувань: <b id="visitsTotal">–</b> · сьогодні: <b id="visitsToday">–</b></div>
 </footer>
 <nav class="seo-links" aria-label="Каталог за містами та категоріями">
@@ -447,6 +447,7 @@ function normalize(records){
     r.tags = r.tagList.join(", ");
     // текст для пошуку: лише змістовні поля, без URL і службових даних
     r.searchText = [r.displayName, r.tags, r.city, r.address, r.comment].join(" ").toLowerCase();
+    r.searchKey = searchKey(r.searchText);
   });
   return merged;
 }
@@ -548,6 +549,42 @@ function locHtml(rec){
   return `<div class="city">${cities.map(c => `<button type="button" class="citybtn${selectedCities.has(c.toLowerCase()) ? " active" : ""}" data-city="${escapeHtml(c)}" title="Показати лише: ${escapeHtml(c)}">📍 ${escapeHtml(c)}</button>`).join("")}</div>`;
 }
 
+// --- пошук: кирилиця <-> латиниця (VU 2.46) ---
+const TR = {а:"a",б:"b",в:"v",г:"g",ґ:"g",д:"d",е:"e",є:"e",ж:"zh",з:"z",и:"i",і:"i",ї:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c",ч:"ch",ш:"sh",щ:"sh",ь:"",ъ:"",ы:"i",э:"e",ю:"u",я:"a",ё:"e"};
+function searchKey(s){
+  s = String(s).toLowerCase().replace(/[а-яіїєґёъыэ]/g, ch => TR[ch] !== undefined ? TR[ch] : ch);
+  return s.replace(/ph/g,"f").replace(/kh/g,"h").replace(/ck/g,"k").replace(/x/g,"ks").replace(/q/g,"k")
+          .replace(/c(?![h])/g,"k").replace(/w/g,"v").replace(/y/g,"i").replace(/ee/g,"i").replace(/oo/g,"u")
+          .replace(/([a-z])\1+/g,"$1");
+}
+const LAYOUT_EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
+const LAYOUT_UK = "йцукенгшщзхїфівапролджєячсмитьбю'";
+const LAYOUT_RU = "йцукенгшщзхъфывапролджэячсмитьбюё";
+function layoutSwap(s){
+  let out = "";
+  for(const ch of String(s).toLowerCase()){
+    let i = LAYOUT_EN.indexOf(ch);
+    if(i >= 0){ out += LAYOUT_UK[i]; continue; }
+    i = LAYOUT_UK.indexOf(ch);
+    if(i < 0) i = LAYOUT_RU.indexOf(ch);
+    out += i >= 0 ? LAYOUT_EN[i] : ch;
+  }
+  return out;
+}
+function termMatches(rec, t){
+  if(rec.searchText.includes(t)) return true;
+  if(t.length < 3) return false;
+  const k = searchKey(t);
+  if(k.length >= 2 && rec.searchKey.includes(k)) return true;
+  const sw = layoutSwap(t);
+  if(sw !== t){
+    if(rec.searchText.includes(sw)) return true;
+    const ks = searchKey(sw);
+    if(ks.length >= 2 && rec.searchKey.includes(ks)) return true;
+  }
+  return false;
+}
+
 function matches(rec, terms){
   if(selectedCities.size && !(rec.cityList || []).some(c => selectedCities.has(c.toLowerCase()))) return false;
   for(const f of selectedFlags) if(!isOn(rec[f])) return false;
@@ -555,7 +592,7 @@ function matches(rec, terms){
     const have = rec.tagList.map(t => t.toLowerCase());
     for(const t of selectedTags) if(!have.includes(t)) return false;
   }
-  return terms.every(t => rec.searchText.includes(t));
+  return terms.every(t => termMatches(rec, t));
 }
 
 function cityLabel(c){ const r = RECORDS.find(x => (x.cityList || []).some(y => y.toLowerCase() === c)); return r ? r.cityList.find(y => y.toLowerCase() === c) : c; }
