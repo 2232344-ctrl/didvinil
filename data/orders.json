@@ -1,5 +1,5 @@
 {
- "generated": "14.12.2026 18:39",
+ "generated": "14.12.2026 19:38",
  "orders": [
   {
    "number": 71,
@@ -30,16 +30,6 @@
    "status": "Звернення",
    "eta": "",
    "updated": "13.12.2026"
-  },
-  {
-   "number": 67,
-   "date": "09.12.2026",
-   "type": "програвач",
-   "brand": "Pro-Ject",
-   "model": "Primary E Phono",
-   "status": "Готово до видачі",
-   "eta": "",
-   "updated": "09.12.2026"
   },
   {
    "number": 66,
