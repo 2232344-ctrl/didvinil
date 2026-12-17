@@ -1,6 +1,16 @@
 {
- "generated": "15.12.2026 19:38",
+ "generated": "17.12.2026 09:43",
  "orders": [
+  {
+   "number": 74,
+   "date": "17.12.2026",
+   "type": "програвач",
+   "brand": "Clearaudio",
+   "model": "Concept",
+   "status": "Звернення",
+   "eta": "",
+   "updated": "17.12.2026"
+  },
   {
    "number": 66,
    "date": "15.12.2026",
