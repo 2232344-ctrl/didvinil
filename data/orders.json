@@ -1,15 +1,15 @@
 {
- "generated": "17.12.2026 09:43",
+ "generated": "18.12.2026 10:38",
  "orders": [
   {
    "number": 74,
-   "date": "17.12.2026",
+   "date": "18.12.2026",
    "type": "програвач",
    "brand": "Clearaudio",
    "model": "Concept",
-   "status": "Звернення",
+   "status": "Готово до видачі",
    "eta": "",
-   "updated": "17.12.2026"
+   "updated": "18.12.2026"
   },
   {
    "number": 66,
@@ -17,9 +17,9 @@
    "type": "програвач",
    "brand": "Lenco",
    "model": "LS-600",
-   "status": "Прийнято в роботу",
+   "status": "Готово до видачі",
    "eta": "",
-   "updated": "15.12.2026"
+   "updated": "18.12.2026"
   },
   {
    "number": 71,
