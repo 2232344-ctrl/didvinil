@@ -1,5 +1,5 @@
 {
- "generated": "18.12.2026 10:38",
+ "generated": "19.12.2026 14:38",
  "orders": [
   {
    "number": 74,
@@ -7,9 +7,19 @@
    "type": "програвач",
    "brand": "Clearaudio",
    "model": "Concept",
-   "status": "Готово до видачі",
+   "status": "Доставка клієнту",
    "eta": "",
-   "updated": "18.12.2026"
+   "updated": "19.12.2026"
+  },
+  {
+   "number": 64,
+   "date": "02.12.2026",
+   "type": "програвач",
+   "brand": "Gadhouse",
+   "model": "MATHIS",
+   "status": "Доставка клієнту",
+   "eta": "",
+   "updated": "19.12.2026"
   },
   {
    "number": 66,
@@ -50,16 +60,6 @@
    "status": "Звернення",
    "eta": "",
    "updated": "13.12.2026"
-  },
-  {
-   "number": 64,
-   "date": "02.12.2026",
-   "type": "програвач",
-   "brand": "Gadhouse",
-   "model": "MATHIS",
-   "status": "Замовлено запчастини",
-   "eta": "",
-   "updated": "02.12.2026"
   },
   {
    "number": 63,
