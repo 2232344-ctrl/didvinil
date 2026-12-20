@@ -1731,21 +1731,21 @@
  "r0057": {
   "ord": 57,
   "v": [
-   "09.10.2026 16:08:54",
+   "20.12.2026 20:55:00",
    "",
-   "BRD",
-   "платівки, продаж",
+   "BLOODRED DISTRIBUTION",
+   "платівки, CD, касети, метал, лейбл, продаж",
    "https://www.bloodreddistribution.com/",
    "",
    "https://www.instagram.com/bloodreddistribution/",
    "",
    "https://www.facebook.com/bloodreddistribution",
+   "Київ",
    "",
+   "Київський лейбл і поштовий магазин блек-, дез- та треш-металу: вініл, CD, касети й власні релізи. Оновлено 20.12.2026.",
    "",
-   "Інформація уточнюється",
-   "",
-   "",
-   "",
+   "contact@bloodreddistribution.com",
+   "https://www.discogs.com/label/612292-Bloodred-Distribution",
    "",
    "",
    "",
@@ -1755,7 +1755,9 @@
    "",
    "",
    ""
-  ]
+  ],
+  "mod": 1797590000000,
+  "hidden": false
  },
  "r0058": {
   "ord": 58,
