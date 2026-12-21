@@ -1,6 +1,16 @@
 {
- "generated": "21.12.2026 18:38",
+ "generated": "21.12.2026 19:04",
  "orders": [
+  {
+   "number": 77,
+   "date": "21.12.2026",
+   "type": "програвач",
+   "brand": "Grundig",
+   "model": "PS 1020 Direct Drive",
+   "status": "Доставка до сервісу",
+   "eta": "",
+   "updated": "21.12.2026"
+  },
   {
    "number": 76,
    "date": "21.12.2026",
