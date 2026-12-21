@@ -1670,7 +1670,7 @@
  },
  "r0055": {
   "hidden": false,
-  "mod": 1797583980385,
+  "mod": 1797792203907,
   "ord": 55,
   "v": [
    "18.12.2026 10:55:00",
@@ -1694,12 +1694,14 @@
    "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/r0055.png",
    "",
    "",
-   "",
+   "20.12.2026",
    "",
    ""
   ]
  },
  "r0056": {
+  "hidden": false,
+  "mod": 1797792216559,
   "ord": 56,
   "v": [
    "08.10.2026 16:22:21",
@@ -1723,12 +1725,14 @@
    "",
    "",
    "",
-   "",
+   "20.12.2026",
    "",
    ""
   ]
  },
  "r0057": {
+  "hidden": false,
+  "mod": 1797792482024,
   "ord": 57,
   "v": [
    "20.12.2026 20:55:00",
@@ -1746,20 +1750,20 @@
    "",
    "contact@bloodreddistribution.com",
    "https://www.discogs.com/label/612292-Bloodred-Distribution",
+   "1",
    "",
    "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/r0057.png",
    "",
    "",
-   "",
-   "",
-   "",
+   "20.12.2026",
    "",
    ""
-  ],
-  "mod": 1797590000000,
-  "hidden": false
+  ]
  },
  "r0058": {
+  "hidden": false,
+  "mod": 1797793080654,
   "ord": 58,
   "v": [
    "08.10.2026 16:22:34",
@@ -1783,7 +1787,7 @@
    "",
    "",
    "",
-   "",
+   "20.12.2026",
    "",
    ""
   ]
