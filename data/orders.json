@@ -1,5 +1,5 @@
 {
- "generated": "21.12.2026 19:04",
+ "generated": "21.12.2026 22:38",
  "orders": [
   {
    "number": 77,
@@ -40,16 +40,6 @@
    "status": "Готово до видачі",
    "eta": "",
    "updated": "20.12.2026"
-  },
-  {
-   "number": 74,
-   "date": "18.12.2026",
-   "type": "програвач",
-   "brand": "Clearaudio",
-   "model": "Concept",
-   "status": "Доставка клієнту",
-   "eta": "",
-   "updated": "19.12.2026"
   },
   {
    "number": 64,
