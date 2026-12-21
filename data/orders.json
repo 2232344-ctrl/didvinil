@@ -1,6 +1,16 @@
 {
- "generated": "20.12.2026 12:38",
+ "generated": "21.12.2026 14:36",
  "orders": [
+  {
+   "number": 76,
+   "date": "21.12.2026",
+   "type": "програвач",
+   "brand": "Thorens",
+   "model": "TD 145",
+   "status": "Звернення",
+   "eta": "",
+   "updated": "21.12.2026"
+  },
   {
    "number": 75,
    "date": "20.12.2026",
