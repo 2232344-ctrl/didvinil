@@ -1853,6 +1853,8 @@
   ]
  },
  "r0061": {
+  "hidden": false,
+  "mod": 1797852789136,
   "ord": 61,
   "v": [
    "21.12.2026 13:20:00",
@@ -1870,17 +1872,16 @@
    "",
    "",
    "",
+   "1",
    "",
    "",
+   "https://raw.githubusercontent.com/2232344-ctrl/didvinil/main/vinyl-ukraine/logos/r0061.png",
    "",
    "",
-   "",
-   "",
-   "",
+   "21.12.2026",
    "",
    ""
-  ],
-  "mod": 1797851753011
+  ]
  },
  "r0062": {
   "hidden": false,
