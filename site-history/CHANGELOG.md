@@ -1,57 +1,57 @@
-Версія сайту: 2.63 (12.12.2026)
+Site version: 2.63 (12.12.2026)
 
-Фото-архіви (лише картинки, розпаковувати в корінь сайту із заміною, нічого не видаляти):
-- DV-IMG-001: Yamaha GT-750 (12 фото, img/models/yamaha-gt-750/, WebP 1600 px і мобільні 800 px).
-- DV-IMG-002: Hitachi PS-17 (8 фото, img/models/hitachi-ps-17/).
-- DV-IMG-003: Telefunken CS 20 (8 фото, img/models/telefunken-cs-20/).
-- DV-IMG-004: Denon DP-47F (10 фото, img/models/denon-dp-47f/, WebP 1600 px і мобільні 800 px).
+Photo archives (images only; unpack into the site root, replacing files, do not delete anything):
+- DV-IMG-001: Yamaha GT-750 (12 photos, img/models/yamaha-gt-750/, WebP 1600 px and mobile 800 px).
+- DV-IMG-002: Hitachi PS-17 (8 photos, img/models/hitachi-ps-17/).
+- DV-IMG-003: Telefunken CS 20 (8 photos, img/models/telefunken-cs-20/).
+- DV-IMG-004: Denon DP-47F (10 photos, img/models/denon-dp-47f/, WebP 1600 px and mobile 800 px).
 
-Історія версій:
-- 2.63 (12.12.2026): кнопка «Старт» програвача відтворює запис audio/vinyl.mp3 (3 хв, по колу) замість згенерованого джазу; 45 об/хв прискорює запис у 1,35 раза; плавне вмикання й вимикання.
-- 2.62 (06.12.2026): прибрано верхній відступ env(safe-area-inset-top) у звичайному браузері (на Android він давав зайві ~40 px над шапкою); лишається тільки для встановленого застосунку.
-- 2.61 (06.12.2026): менший верхній відступ шапки (рядок «Моделі / DiDViNiL • Київ / UA RU EN» піднято на 10 px).
-- 2.60 (06.12.2026): прев'ю посилань у Telegram/Viber: нова картинка og-image-v2.jpg (банер DiDViNiL від власника, 1200×630), теги og:image:width/height/type/secure_url/alt на всіх сторінках, PNG-іконки favicon-32/192/512 і оновлений site.webmanifest.
-- 2.59 (26.11.2026): галерея фото на сторінці Denon DP-47F (потрібен DV-IMG-004); сторінки підключають style.css?v=2.59.
-- 2.58 (24.11.2026): сторінка моделі Sony PS-LX310BT (новий ремонт); каталог, models.js і sitemap.xml доповнено; robots.txt спрощено (дозволено всім ботам).
-- 2.57 (22.11.2026): сторінка моделі Denon DP-47F з розділом «Технічні характеристики» (дані з PDF); каталог, models.js і sitemap.xml доповнено.
-- 2.56 (22.11.2026): російська версія /ru/ (перемикач UA | RU | EN на всіх мовних сторінках, hreflang ru, sitemap, переклад скриптів статусів і присутності); оновлено тексти про вінтажні моделі (UA і EN, FAQ і розмітка, демо-дані в orders.js). Сторінки моделей /remont/ поки лише українською.
-- 2.55 (20.11.2026): розділ «Технічні характеристики» і уточнена довідка на сторінці Yamaha YP-211 (пасиковий напівавтомат, дані з PDF).
-- 2.54 (20.11.2026): сторінка моделі Yamaha YP-211 (новий ремонт); каталог і sitemap.xml доповнено.
-- 2.53 (20.11.2026): розділ «Технічні характеристики» і уточнена довідка на сторінці Crosley T150A-BK (дані з PDF).
-- 2.52 (20.11.2026): сторінка моделі Crosley T150A-BK (новий ремонт); каталог і sitemap.xml доповнено.
-- 2.51 (19.11.2026): розділ «Технічні характеристики» на сторінці Sony PS-X2 (дані з PDF клієнта); у models.py поле specs для будь-якої моделі (таблиці за розділами).
-- 2.50 (19.11.2026): сторінка моделі Sony PS-X2 (новий ремонт); каталог і sitemap.xml доповнено.
-- 2.49 (19.11.2026): з галереї Telefunken CS 20 прибрано дубль (крупний план шестерень, який повторював попереднє фото); DV-IMG-003 тепер 8 фото.
-- 2.48 (19.11.2026): галерея фото на сторінці Telefunken CS 20 (потрібен DV-IMG-003); у довідці прямий привід і двигун за фото замість припущення про Dual CS 430.
-- 2.47 (19.11.2026): сторінка моделі Dual CS 741 Q (новий ремонт); каталог і sitemap.xml доповнено.
-- 2.46 (18.11.2026): галерея фото на сторінці Hitachi PS-17 (потрібен DV-IMG-002) і дані з панелі та двигуна в довідці про модель.
-- 2.45 (18.11.2026): сторінка моделі Hitachi PS-17 (новий ремонт); каталог і sitemap.xml доповнено.
-- 2.44 (17.11.2026): на сторінці Audio-Technica AT-LP60XBT блок «Експлуатація й догляд» (заміна голки 200-300 годин, профілактика, пасик); у models.py поле care для будь-якої моделі.
-- 2.43 (17.11.2026): фото на сторінці моделі менші (дві колонки на телефоні), сторінки підключають style.css?v=2.43, щоб браузер не показував стару версію стилів; без стилів фото не виходять за ширину екрана.
-- 2.42 (17.11.2026): галерея фото на сторінці Yamaha GT-750 (потрібен DV-IMG-001); у gen.py/models.py підтримка поля photos для будь-якої моделі.
-- 2.41 (17.11.2026): у шапці головної «Моделі», логотип DiDViNiL • Київ і перемикач мов UA | EN стоять на одній лінії.
-- 2.40 (17.11.2026): сторінки моделей програвачів /remont/<модель>/ (9 моделей, що зараз у роботі: Technics SL-1500C, Audio-Technica AT-LP60XBT, Pro-Ject T1 BT, Pioneer PL-5, Yamaha GT-750, CEC BD 2000, Telefunken CS 20, TEAM 6010 P, Crosley CR6231D) і каталог /remont/ з пошуком; пункт «Моделі» в шапці, посилання в послугах і футері; назви моделей у списку ремонтів ведуть на сторінку моделі (js/models.js); sitemap.xml доповнено. Фото поки немає: вони йтимуть окремими архівами DV-IMG-xxx.zip у папку img/models/.
-- 2.39 (17.11.2026): статус «Готово» перейменовано на «Готово до видачі» (на сайті показується як є, англійською «Ready for pickup»).
-- 2.38 (15.11.2026): новий robots.txt, що явно дозволяє доступ основним пошуковим ботам (Google, Bing, Yahoo, DuckDuckGo, Apple, Yandex, Baidu, Naver, Seznam та іншим), з посиланням на sitemap.xml.
-- 2.37 (15.11.2026): прибрано запасне джерело з Google-таблиці (вона більше не оновлюється, сайт міг показати застарілі статуси); якщо фід недоступний, показується прохання уточнити за телефоном. Тире замінено на дефіс у текстах скриптів і на сторінці 404.
-- 2.36 (15.11.2026): прибрано «+» біля «40» у блоках досвіду (UA і EN), в англійських meta/розмітці «40+ years» замінено на «over 40 years».
-- 2.35 (15.11.2026): виправлено недійсні записи шрифту в style.css (кнопки та поле пошуку): поле пошуку тепер 16 px (iPhone не збільшує сторінку при фокусі), кнопки мають заплановані 15 px / напівжирний.
-- 2.34 (15.11.2026): роздільник між мовами UA | EN намальований CSS (пряма вертикальна лінія в усіх браузерах, зокрема Firefox), більші зони натискання перемикача.
-- 2.33 (15.11.2026): ціни в $ на /en/ оновлюються автоматично з data/prices.json (курс НБУ, ceil(грн/курс)×4); js/prices.js; у розмітці /en/ без жорстких цін.
-- 2.32 (15.11.2026): англійська версія /en/ (ціни в $: курс НБУ 45,3849 грн/$ від 13.11, округлення вгору, ×4), перемикач UA | EN, hreflang, sitemap, переклад скриптів статусів і присутності.
-- 2.31 (15.11.2026): основа від власника сайту (DV-2.31): дефіс замість тире, оновлений блок цін. Подальші версії рахуються від неї.
-- 2.3 (15.11.2026): гарантія 1 рік, доставка Новою поштою (кроки «Як це працює», FAQ, розмітка).
-- 2.2 (15.11.2026): додано блок «Вартість робіт» (діагностика від 600, профілактика від 800, ремонт від 1200 грн), питання про вартість у FAQ, priceRange у розмітці.
-- 2.1 (15.11.2026): уточнено перелік послуг, новий вступ, блок «Як це працює», VINYL UKRAINE перенесено вниз, типографіка.
-- 2.0 (15.11.2026): оптимізація logo.svg (2,6 МБ → 20 КБ), title з містом, alt до іконок, без meta keywords.
-- 1.1 (13.11.2026): дані замовлень і присутності з GitHub (JSON) із запасним CSV.
-- 1.0: початкова версія.
+Version history:
+- 2.63 (12.12.2026): the turntable "Start" button plays the recording audio/vinyl.mp3 (3 min, looped) instead of generated jazz; 45 RPM speeds the recording up 1.35 times; smooth fade in and out.
+- 2.62 (06.12.2026): removed the top padding env(safe-area-inset-top) in a regular browser (on Android it added an extra ~40 px above the header); it remains only for the installed app.
+- 2.61 (06.12.2026): smaller top padding of the header (the "Models / DiDViNiL • Kyiv / UA RU EN" row moved up 10 px).
+- 2.60 (06.12.2026): link previews in Telegram/Viber: new image og-image-v2.jpg (DiDViNiL banner from the owner, 1200×630), og:image:width/height/type/secure_url/alt tags on all pages, PNG favicons favicon-32/192/512 and an updated site.webmanifest.
+- 2.59 (26.11.2026): photo gallery on the Denon DP-47F page (requires DV-IMG-004); pages load style.css?v=2.59.
+- 2.58 (24.11.2026): model page Sony PS-LX310BT (new repair); catalog, models.js and sitemap.xml updated; robots.txt simplified (all bots allowed).
+- 2.57 (22.11.2026): model page Denon DP-47F with a "Specifications" section (data from PDF); catalog, models.js and sitemap.xml updated.
+- 2.56 (22.11.2026): Russian version /ru/ (UA | RU | EN switcher on all language pages, hreflang ru, sitemap, translated status and presence scripts); updated texts about vintage models (UA and EN, FAQ and markup, demo data in orders.js). Model pages /remont/ are Ukrainian only for now.
+- 2.55 (20.11.2026): "Specifications" section and refined description on the Yamaha YP-211 page (belt-drive semi-automatic, data from PDF).
+- 2.54 (20.11.2026): model page Yamaha YP-211 (new repair); catalog and sitemap.xml updated.
+- 2.53 (20.11.2026): "Specifications" section and refined description on the Crosley T150A-BK page (data from PDF).
+- 2.52 (20.11.2026): model page Crosley T150A-BK (new repair); catalog and sitemap.xml updated.
+- 2.51 (19.11.2026): "Specifications" section on the Sony PS-X2 page (data from the client's PDF); models.py supports a specs field for any model (tables by section).
+- 2.50 (19.11.2026): model page Sony PS-X2 (new repair); catalog and sitemap.xml updated.
+- 2.49 (19.11.2026): removed a duplicate from the Telefunken CS 20 gallery (a gear close-up repeating the previous photo); DV-IMG-003 now has 8 photos.
+- 2.48 (19.11.2026): photo gallery on the Telefunken CS 20 page (requires DV-IMG-003); the description states direct drive and the motor based on the photos instead of the Dual CS 430 assumption.
+- 2.47 (19.11.2026): model page Dual CS 741 Q (new repair); catalog and sitemap.xml updated.
+- 2.46 (18.11.2026): photo gallery on the Hitachi PS-17 page (requires DV-IMG-002) and panel and motor data in the model description.
+- 2.45 (18.11.2026): model page Hitachi PS-17 (new repair); catalog and sitemap.xml updated.
+- 2.44 (17.11.2026): "Use and care" block on the Audio-Technica AT-LP60XBT page (stylus replacement every 200-300 hours, maintenance, belt); models.py supports a care field for any model.
+- 2.43 (17.11.2026): smaller photos on model pages (two columns on phones); pages load style.css?v=2.43 so the browser does not show old styles; without styles photos do not exceed the screen width.
+- 2.42 (17.11.2026): photo gallery on the Yamaha GT-750 page (requires DV-IMG-001); gen.py/models.py support a photos field for any model.
+- 2.41 (17.11.2026): in the home page header, "Models", the DiDViNiL • Kyiv logo and the UA | EN switcher are on one line.
+- 2.40 (17.11.2026): turntable model pages /remont/<model>/ (9 models currently in repair: Technics SL-1500C, Audio-Technica AT-LP60XBT, Pro-Ject T1 BT, Pioneer PL-5, Yamaha GT-750, CEC BD 2000, Telefunken CS 20, TEAM 6010 P, Crosley CR6231D) and the /remont/ catalog with search; "Models" item in the header, links in services and the footer; model names in the repair list link to the model page (js/models.js); sitemap.xml updated. No photos yet: they will come as separate DV-IMG-xxx.zip archives into img/models/.
+- 2.39 (17.11.2026): status "Готово" renamed to "Готово до видачі" (shown on the site as is, in English "Ready for pickup").
+- 2.38 (15.11.2026): new robots.txt explicitly allowing the main search bots (Google, Bing, Yahoo, DuckDuckGo, Apple, Yandex, Baidu, Naver, Seznam and others), with a link to sitemap.xml.
+- 2.37 (15.11.2026): removed the fallback source from the Google Sheet (it is no longer updated, the site could show outdated statuses); if the feed is unavailable, a request to check by phone is shown. Dashes replaced with hyphens in script texts and on the 404 page.
+- 2.36 (15.11.2026): removed "+" next to "40" in the experience blocks (UA and EN); in English meta/markup "40+ years" replaced with "over 40 years".
+- 2.35 (15.11.2026): fixed invalid font declarations in style.css (buttons and search field): the search field is now 16 px (iPhone does not zoom the page on focus), buttons have the intended 15 px / semibold.
+- 2.34 (15.11.2026): the separator in the UA | EN switcher is drawn with CSS (a straight vertical line in all browsers, including Firefox), larger tap areas for the switcher.
+- 2.33 (15.11.2026): $ prices on /en/ update automatically from data/prices.json (NBU rate, ceil(UAH/rate)×4); js/prices.js; no hard-coded prices in /en/ markup.
+- 2.32 (15.11.2026): English version /en/ ($ prices: NBU rate 45.3849 UAH/$ as of 13.11, rounded up, ×4), UA | EN switcher, hreflang, sitemap, translated status and presence scripts.
+- 2.31 (15.11.2026): base from the site owner (DV-2.31): hyphen instead of dash, updated price block. Later versions count from it.
+- 2.3 (15.11.2026): 1-year warranty, Nova Poshta delivery ("How it works" steps, FAQ, markup).
+- 2.2 (15.11.2026): added the "Prices" block (diagnostics from 600, maintenance from 800, repair from 1200 UAH), a price question in the FAQ, priceRange in markup.
+- 2.1 (15.11.2026): refined list of services, new intro, "How it works" block, VINYL UKRAINE moved down, typography.
+- 2.0 (15.11.2026): logo.svg optimized (2.6 MB → 20 KB), title with the city, alt for icons, no meta keywords.
+- 1.1 (13.11.2026): order and presence data from GitHub (JSON) with a CSV fallback.
+- 1.0: initial version.
 
-# DiDViNiL — сайт
+# DiDViNiL - website
 
-Статичний сайт (HTML/CSS/JS), без збірки. Завантажте весь вміст папки у корінь хостингу.
+Static site (HTML/CSS/JS), no build step. Upload the entire folder contents to the hosting root.
 
-Домен у файлах: `https://didvinil.com.ua` (canonical, og, sitemap, robots). Якщо домен інший — замініть його в `index.html`, `sitemap.xml`, `robots.txt`.
+Domain in the files: `https://didvinil.com.ua` (canonical, og, sitemap, robots). If the domain is different, replace it in `index.html`, `sitemap.xml`, `robots.txt`.
 
-Хостинг: Netlify / Cloudflare Pages / GitHub Pages — перетягніть папку; Apache — працює `.htaccess`.
-Після публікації: додайте сайт у Google Search Console та надішліть `sitemap.xml`.
+Hosting: Netlify / Cloudflare Pages / GitHub Pages - drag and drop the folder; Apache - `.htaccess` works.
+After publishing: add the site to Google Search Console and submit `sitemap.xml`.
