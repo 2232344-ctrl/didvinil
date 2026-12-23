@@ -8,6 +8,8 @@ Archive of site versions. Each archive is unpacked into the site root, replacing
 
 New version: add the archive here and update CHANGELOG.md.
 
+Other folders: `data/` - live data feed for the site (orders, presence, prices), `vinyl-ukraine/` - VINYL UKRAINE directory.
+
 ## Site archives
 
 - [DV-2.63.zip](zips/DV-2.63.zip) - 3155 KB, 75 files
