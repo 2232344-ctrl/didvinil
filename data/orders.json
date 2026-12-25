@@ -1,5 +1,5 @@
 {
- "generated": "25.12.2026 10:36",
+ "generated": "25.12.2026 10:38",
  "orders": [
   {
    "number": 79,
@@ -7,7 +7,7 @@
    "type": "програвач",
    "brand": "Audio-Technica",
    "model": "AT-LP60XBT",
-   "status": "Звернення",
+   "status": "Прийнято в роботу",
    "eta": "",
    "updated": "25.12.2026"
   },
