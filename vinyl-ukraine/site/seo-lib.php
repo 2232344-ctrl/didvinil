@@ -9,7 +9,7 @@ const CITIES = [
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.46'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.47'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -69,8 +69,18 @@ function tel_href($p){
   if ($d[0]==='0' && strlen($d)===10) return 'tel:+38'.$d;
   return 'tel:'.$d;
 }
+/* Viber і WhatsApp: номер у будь-якому записі або viber://chat?number=... -> робоче посилання (VU 2.47) */
+function messenger_href($v, $kind){
+  $n = preg_match('~^viber://.*?number=([^&]+)~i', $v, $m) ? rawurldecode($m[1]) : $v;
+  if (!preg_match('/^[\d\s()+\-]+$/', $n)) return null;
+  $d = preg_replace('/\D/', '', $n);
+  if (strlen($d)===10 && $d[0]==='0') $d = '38'.$d;
+  if (strlen($d)<11 || strlen($d)>15) return null;
+  return $kind==='viber' ? 'viber://chat?number=%2B'.$d : 'https://wa.me/'.$d;
+}
 function href_for($v, $kind){
   $v = trim($v); if ($v==='') return null;
+  if ($kind==='viber' || $kind==='whatsapp') { $mh = messenger_href($v, $kind); if ($mh) return $mh; }
   if (preg_match('~^https?://~i', $v)) return $v;
   if (preg_match('/\s/', $v) && $kind!=='email') return null;
   $x = ltrim($v,'@');

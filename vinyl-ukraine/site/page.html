@@ -209,7 +209,7 @@
 <footer>
   Рік створення сайту: 2026. З усіх питань звертайтесь: <a href="mailto:vinyl.help.kiev@gmail.com">vinyl.help.kiev@gmail.com</a>
   <div style="margin-top:6px"><a href="/karta/">Карта</a> · <a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a></div>
-  <div class="vu-version" style="margin-top:6px">VU 2.46</div>
+  <div class="vu-version" style="margin-top:6px">VU 2.47</div>
   <div id="visits" style="margin-top:6px" hidden>Відвідувань: <b id="visitsTotal">–</b> · сьогодні: <b id="visitsToday">–</b></div>
 </footer>
 <nav class="seo-links" aria-label="Каталог за містами та категоріями">
@@ -313,9 +313,21 @@ function domainFromUrl(url){
   catch(e){ return url; }
 }
 function isUrl(v){ return /^(https?:\/\/|www\.)/i.test(v) || /\.[a-z]{2,}(\/|$)/i.test(v); }
+/* Viber і WhatsApp: номер або viber://chat?number=... -> робоче посилання; збігається з messenger_href() у seo-lib.php */
+function messengerHref(v, kind){
+  const m = v.match(/^viber:\/\/.*?number=([^&]+)/i);
+  let n = v;
+  if(m){ try{ n = decodeURIComponent(m[1]); }catch(e){ return null; } }
+  if(!/^[\d\s()+\-]+$/.test(n)) return null;
+  let d = n.replace(/\D/g,"");
+  if(d.length === 10 && d[0] === "0") d = "38" + d;
+  if(d.length < 11 || d.length > 15) return null;
+  return kind === "viber" ? "viber://chat?number=%2B" + d : "https://wa.me/" + d;
+}
 function toHref(v, kind){
   v = (v||"").trim();
   if(!v) return null;
+  if(kind === "viber" || kind === "whatsapp"){ const mh = messengerHref(v, kind); if(mh) return mh; }
   if(/^https?:\/\//i.test(v)) return v;
   if(/\s/.test(v) && kind !== "email") return null;
   const h = v.replace(/^@/,"");
