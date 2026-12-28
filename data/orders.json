@@ -1,6 +1,16 @@
 {
- "generated": "27.12.2026 10:38",
+ "generated": "28.12.2026 12:06",
  "orders": [
+  {
+   "number": 80,
+   "date": "28.12.2026",
+   "type": "програвач",
+   "brand": "Pro-Ject",
+   "model": "T1 Phono SB",
+   "status": "Звернення",
+   "eta": "",
+   "updated": "28.12.2026"
+  },
   {
    "number": 76,
    "date": "27.12.2026",
