@@ -41,7 +41,7 @@ render_page([
   'url'   => $url,
   'ld'    => ['@context'=>'https://schema.org','@graph'=>[
       ['@type'=>'BreadcrumbList','itemListElement'=>array_map(fn($c,$i)=>['@type'=>'ListItem','position'=>$i+1,'name'=>$c[0],'item'=>$c[1]], $ldCrumbs, array_keys($ldCrumbs))],
-      ['@type'=>'ItemList','name'=>$h2,'numberOfItems'=>$n,'itemListElement'=>array_map(fn($r,$i)=>['@type'=>'ListItem','position'=>$i+1,'name'=>display_name($r)], array_slice($list,0,50), array_keys(array_slice($list,0,50)))]]],
+      ld_list($list, $h2)]],
   'crumbs'=> $crumbs,
   'h2'    => $h2,
   'intro' => 'У довіднику VINYL UKRAINE '.$n.' '.h($word).' у категорії «'.h($name).'» '.h($inCity).': '.h($about).'. Для кожного — адреса з посиланням на карту, телефони й соцмережі. Спершу показані рекомендовані та перевірені.',

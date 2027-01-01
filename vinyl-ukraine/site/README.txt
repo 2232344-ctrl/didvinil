@@ -3,6 +3,7 @@
   page.html      — НОВЕ ім'я головного файлу (це колишній index.html). Старий index.html ВИДАЛИТИ з хостингу,
                    інакше сервер віддає його напряму і /index.html не перенаправляється на /
   seo-lib.php, city.php, category.php, sitemap.php, robots.txt
+  cache-lib.php, data.php, desc.php — кеш даних (VU 2.48: cache-lib.php обов'язковий, без нього сайт не працює)
   card.php, legal.php, consent.js — НОВІ (VU 2.27: сторінки карток /magazyn/..., /uhoda/, /konfidentsiinist/, cookie-банер)
   htaccess.txt -> перейменувати на .htaccess (замінити старий .htaccess)
 Перевірка: https://vinil.in.ua/ — у «Перегляд коду сторінки» (Ctrl+U) мають бути назви магазинів;

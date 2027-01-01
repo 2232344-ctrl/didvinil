@@ -17,7 +17,7 @@ const GEO_BATCH = 3;
 function geo_entries(){
   $out = [];
   foreach (load_csv() as $r) {
-    if (!array_filter($r, fn($x)=>$x!=='') || is_closed($r)) continue;
+    if (is_closed($r)) continue;
     $addr = trim((string)($r['address'] ?? ''));
     if ($addr === '') continue;
     $path = card_path($r); if ($path === '') continue;

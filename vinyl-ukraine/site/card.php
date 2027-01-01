@@ -10,7 +10,7 @@ if (!preg_match('/^[a-z0-9-]*?-?(\d{1,5})$/', $s, $m)) not_found();
 $num = (int)$m[1];
 
 $all = load_csv(); $rec = null;
-foreach ($all as $r) if (card_num($r) === $num && array_filter($r, fn($x)=>$x!=='')) { $rec = $r; break; }
+foreach ($all as $r) if (card_num($r) === $num) { $rec = $r; break; }
 if (!$rec) not_found();
 
 $path = card_path($rec);
@@ -66,7 +66,8 @@ foreach (active_rows() as $r) {
 usort($sim, fn($a,$b)=>[$b['_ov'],$b['_ts']] <=> [$a['_ov'],$a['_ts']]);
 $sim = array_slice($sim, 0, 6);
 
-$mainTags = implode(', ', array_slice($tags, 0, 3));
+$tagNames = array_map('tag_label', $tags);
+$mainTags = implode(', ', array_slice($tagNames, 0, 3));
 $title = $name.($city ? ' — '.$city : '').($mainTags ? ': '.$mainTags : '').' | VINYL UKRAINE';
 $descSrc = $longText !== '' ? preg_replace('/\s+/u', ' ', $longText) : $comment;
 $desc = $descSrc !== '' ? mb_substr($descSrc, 0, 155) : $name.($city ? ' ('.$city.')' : '').' — '.($mainTags ?: 'вініл і hi-fi').'. Контакти, адреса й посилання в довіднику VINYL UKRAINE.';
@@ -80,8 +81,9 @@ if ($phones) $ld['telephone'] = $phones[0][0];
 $em = href_for($rec['email'], 'email'); if ($em) $ld['email'] = preg_replace('/^mailto:/', '', $em);
 if ($sameAs) $ld['sameAs'] = array_values(array_unique($sameAs));
 if ($city || $rec['address']!=='') {
-  $addr = ['@type'=>'PostalAddress','addressCountry'=>'UA'];
-  if ($city) $addr['addressLocality'] = $city;
+  $country = COUNTRY_CODES[$city] ?? 'UA';
+  $addr = ['@type'=>'PostalAddress']; if ($country !== '') $addr['addressCountry'] = $country;
+  if ($city && !isset(COUNTRY_CODES[$city])) $addr['addressLocality'] = $city;
   if ($locs) { $l0 = $rec['address']!=='' ? preg_replace('/^[^:]{2,30}:\s*/u', '', trim(explode(';', $rec['address'])[0])) : ''; if ($l0!=='') $addr['streetAddress'] = trim(preg_replace('/\s*\(\s*(?:тимчасово\s+)?зачинен[оа]\s*\)\s*$/ui', '', $l0)); }
   $ld['address'] = $addr;
 }
@@ -106,7 +108,7 @@ ob_start(); ?>
       </div>
     </div>
   </div>
-  <?php if ($tags): ?><p style="color:var(--muted);font-size:14px;margin:0 0 10px">Категорії: <?=h(implode(', ', $tags))?>.</p><?php endif; ?>
+  <?php if ($tags): ?><p style="color:var(--muted);font-size:14px;margin:0 0 10px">Категорії: <?=h(implode(', ', $tagNames))?>.</p><?php endif; ?>
   <?php if ($comment !== ''): ?><p class="lead"><?=h($comment)?></p><?php endif; ?>
 
   <div class="box">
@@ -147,7 +149,7 @@ ob_start(); ?>
   <?php if ($sim): ?>
   <div class="box">
     <h3>Схожі в місті <?=h($city)?></h3>
-    <ul class="sim"><?php foreach ($sim as $r): ?><li><a href="<?=h(card_path($r))?>"><?=h(display_name($r))?></a><?=h(implode(', ', array_slice(norm_tags($r['tags']), 0, 3)))?></li><?php endforeach; ?></ul>
+    <ul class="sim"><?php foreach ($sim as $r): ?><li><a href="<?=h(card_path($r))?>"><?=h(display_name($r))?></a><?=h(implode(', ', array_map('tag_label', array_slice(norm_tags($r['tags']), 0, 3))))?></li><?php endforeach; ?></ul>
   </div>
   <?php endif; ?>
 

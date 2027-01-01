@@ -83,16 +83,11 @@
   .controls{display:flex;gap:8px;flex-wrap:wrap;}
   .search-wrap{position:relative;flex:1 1 200px;}
   .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none;}
-  input[type=search], select{
+  input[type=search]{
     padding:11px 14px;border-radius:12px;border:1px solid var(--border);
     background:var(--card-bg);color:var(--text);font-size:16px;font-family:inherit;
   }
   input[type=search]{width:100%;padding-left:38px;-webkit-appearance:none;appearance:none;}
-  select{max-width:100%;font-size:14px;}
-  button.sortbtn{
-    padding:11px 14px;border-radius:12px;border:1px solid var(--border);
-    background:var(--card-bg);color:var(--text);font-size:14px;cursor:pointer;
-  }
   .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .quick button{
     font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;
@@ -102,11 +97,17 @@
   .quick button small{opacity:.65;font-size:11px;margin-left:2px;}
   .quick button.limit-shake{animation:shake .3s;}
   .quick button.on{background:var(--accent);color:#fff;border-color:var(--accent-dark);}
-  @media (min-width:900px){
+  @media (min-width:1100px){
     .filter-row{display:flex;align-items:center;gap:10px;}
     .filter-row .controls{flex:1 1 auto;min-width:240px;flex-wrap:nowrap;}
     .filter-row .quick{margin-top:0;flex:0 1 auto;flex-wrap:nowrap;white-space:nowrap;}
   }
+  .pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0 6px;}
+  .pager[hidden]{display:none;}
+  .pager a{font-size:14px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);text-decoration:none;}
+  .pager a:hover{border-color:var(--accent);}
+  .pager a.on{background:var(--accent);color:#fff;border-color:var(--accent-dark);}
+  .pager small{opacity:.65;font-size:11px;margin-left:2px;}
   main{max-width:1080px;margin:0 auto;padding:14px 16px 16px;}
   .count{color:var(--muted);font-size:13px;margin-bottom:8px;}
   .active-filters{display:none;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;}
@@ -144,9 +145,6 @@
   .card-title{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;}
   .card-title .city{margin:0}
   .city{font-size:13px;color:var(--muted);}
-  .city a{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;}
-  .city a:hover{color:var(--text, currentColor);text-decoration-style:solid;}
-  .city .addr{display:block;margin-top:2px;}
   .chips{display:flex;flex-wrap:wrap;gap:6px;}
   .chip{background:var(--chip-bg);color:var(--chip-text);font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid transparent;font-family:inherit;cursor:pointer;line-height:1.3;}
   .chip:hover{border-color:var(--accent);}
@@ -156,9 +154,6 @@
   .comment{font-size:13.5px;opacity:.85;line-height:1.4;overflow-wrap:anywhere;}
   .phone{font-size:13.5px;}
   .phone a{color:inherit;}
-  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px;}
-  .links a{font-size:12.5px;text-decoration:none;color:var(--accent-dark);border:1px solid var(--border);padding:6px 10px;border-radius:9px;}
-  .links a:hover{border-color:var(--accent);}
   .empty{text-align:center;color:var(--muted);padding:60px 16px;}
   footer{max-width:1080px;margin:0 auto;padding:10px 16px calc(30px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:12px;}
   footer a{color:var(--accent-dark);}
@@ -196,7 +191,7 @@
         <input id="searchInput" type="search" aria-label="Пошук" placeholder="Пошук: назва, місто, послуги…" autocomplete="off">
       </div>
     </div>
-    <div class="quick" id="quick" aria-label="Популярні теги"></div>
+    <div class="quick" id="quick" role="group" aria-label="Позначки й популярні теги"></div>
     </div>
   </div>
 </header>
@@ -205,11 +200,12 @@
   <div class="count" id="resultsCount" aria-live="polite"></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="emptyState" style="display:none;">Нічого не знайдено. Спробуйте інший запит або <button type="button" class="clear-filters" id="emptyReset">скиньте фільтри</button>.</div>
+  <nav class="pager" id="pager" aria-label="Сторінки довідника"></nav>
 </main>
 <footer>
   Рік створення сайту: 2026. З усіх питань звертайтесь: <a href="mailto:vinyl.help.kiev@gmail.com">vinyl.help.kiev@gmail.com</a>
   <div style="margin-top:6px"><a href="/karta/">Карта</a> · <a href="/uhoda/">Угода користувача</a> · <a href="/konfidentsiinist/">Політика конфіденційності</a></div>
-  <div class="vu-version" style="margin-top:6px">VU 2.47</div>
+  <div class="vu-version" style="margin-top:6px">VU 2.48</div>
   <div id="visits" style="margin-top:6px" hidden>Відвідувань: <b id="visitsTotal">–</b> · сьогодні: <b id="visitsToday">–</b></div>
 </footer>
 <nav class="seo-links" aria-label="Каталог за містами та категоріями">
@@ -287,11 +283,12 @@ function rowsToRecords(rows){
 const TAG_FIX = {
   "кавярня":"кав'ярня","кав’ярня":"кав'ярня","кафе":"кафе",
   "фонокоретори":"фонокоректори","аксессуари":"аксесуари",
-  "cd":"CD","диски":"диски","мерч":"мерч"
+  "cd":"CD","dj":"DJ","диски":"диски","мерч":"мерч"
 };
 const CITY_FIX = {
   "одесса":"Одеса","харьків":"Харків","европа":"Європа","днепр":"Дніпро","киев":"Київ","львов":"Львів"
 };
+const APOS = /[’‘ʼ´]/g;  // різні апострофи (на iPhone ставиться ’) у пошуку вважаються однаковими
 function normTags(s){
   const seen = new Set(), out = [];
   (s||"").split(",").forEach(t => {
@@ -311,57 +308,6 @@ function normCity(s){
 function domainFromUrl(url){
   try{ return new URL(/^https?:\/\//i.test(url) ? url : "https://" + url).hostname.replace(/^www\./,""); }
   catch(e){ return url; }
-}
-function isUrl(v){ return /^(https?:\/\/|www\.)/i.test(v) || /\.[a-z]{2,}(\/|$)/i.test(v); }
-/* Viber і WhatsApp: номер або viber://chat?number=... -> робоче посилання; збігається з messenger_href() у seo-lib.php */
-function messengerHref(v, kind){
-  const m = v.match(/^viber:\/\/.*?number=([^&]+)/i);
-  let n = v;
-  if(m){ try{ n = decodeURIComponent(m[1]); }catch(e){ return null; } }
-  if(!/^[\d\s()+\-]+$/.test(n)) return null;
-  let d = n.replace(/\D/g,"");
-  if(d.length === 10 && d[0] === "0") d = "38" + d;
-  if(d.length < 11 || d.length > 15) return null;
-  return kind === "viber" ? "viber://chat?number=%2B" + d : "https://wa.me/" + d;
-}
-function toHref(v, kind){
-  v = (v||"").trim();
-  if(!v) return null;
-  if(kind === "viber" || kind === "whatsapp"){ const mh = messengerHref(v, kind); if(mh) return mh; }
-  if(/^https?:\/\//i.test(v)) return v;
-  if(/\s/.test(v) && kind !== "email") return null;
-  const h = v.replace(/^@/,"");
-  switch(kind){
-    case "telegram": return "https://t.me/" + h;
-    case "instagram": return "https://instagram.com/" + h;
-    case "facebook": return "https://facebook.com/" + h;
-    case "threads": return "https://threads.net/@" + h;
-    case "tiktok": return "https://www.tiktok.com/@" + h;
-    case "youtube": return "https://www.youtube.com/@" + h;
-    case "email": return /^[^\s@]+@[^\s@]+$/.test(v.replace(/^mailto:/i,"")) ? "mailto:" + v.replace(/^mailto:/i,"") : null;
-    case "discord": return /^discord\.(gg|com)\//i.test(v) ? "https://" + v : (isUrl(v) ? "https://" + v : "https://discord.gg/" + v);
-    default: return isUrl(v) ? "https://" + v.replace(/^https?:\/\//i,"") : null;
-  }
-}
-const LINK_DEFS = [
-  {key:"website",label:"Сайт"},{key:"telegram",label:"Telegram"},{key:"instagram",label:"Instagram"},
-  {key:"threads",label:"Threads"},{key:"facebook",label:"Facebook"},{key:"tiktok",label:"TikTok"},
-  {key:"youtube",label:"YouTube"},{key:"pinterest",label:"Pinterest"},{key:"viber",label:"Viber"},
-  {key:"whatsapp",label:"WhatsApp"},{key:"discord",label:"Discord"},{key:"email",label:"E-mail"}
-];
-/* Підпис за фактичним хостом: у колонку "discord" часто кладуть Discogs тощо. */
-function labelFor(href, fallback){
-  let host = "";
-  try{ host = new URL(href).hostname.replace(/^www\./,""); }catch(e){}
-  if(/discogs\.com$/.test(host)) return "Discogs";
-  if(/(^|\.)t\.me$/.test(host)) return "Telegram";
-  if(/instagram\.com$/.test(host)) return "Instagram";
-  if(/facebook\.com$/.test(host)) return "Facebook";
-  if(/threads\.(net|com)$/.test(host)) return "Threads";
-  if(/tiktok\.com$/.test(host)) return "TikTok";
-  if(/olx\.ua$/.test(host)) return "OLX";
-  if(/docs\.google\.com$/.test(host)) return "Таблиця";
-  return fallback;
 }
 function phonesHtml(str, max){
   return String(str).split(/[,;\/]/).map(x => x.trim()).filter(Boolean).map(x => {
@@ -395,11 +341,10 @@ function buildDisplayName(rec){
   }
   return "Без назви";
 }
+/* Дата з таблиці як число; однакова для всіх часових поясів, 0 — дати немає */
 function parseTimestamp(ts){
-  const m = (ts||"").trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-  if(!m) return null;
-  const t = new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5], +(m[6]||0)).getTime();
-  return isNaN(t) ? null : t;
+  const m = (ts||"").match(/(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  return m ? Date.UTC(+m[3], +m[2]-1, +m[1], +(m[4]||0), +(m[5]||0), +(m[6]||0)) : 0;
 }
 function urlKey(v){
   return (v||"").toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/+$/,"").replace(/^t\.me\/@?/,"t.me/");
@@ -421,7 +366,7 @@ function dedupe(list){
         if(!target[f] && rec[f]) target[f] = rec[f];
       }
       target.tagList = [...new Set([...(target.tagList||[]), ...(rec.tagList||[])])];
-      if(rec.ts !== null && (target.ts === null || rec.ts > target.ts)) target.ts = rec.ts;
+      if(rec.ts > target.ts) target.ts = rec.ts;
     } else {
       out.push(rec);
     }
@@ -440,15 +385,9 @@ function normalize(records){
       r.city = normCity(r.city);
       r.cityList = (r.city || "").split(/[,;]/).map(x => x.trim()).filter(Boolean);
       r.tagList = normTags(r.tags);
-      // дата останньої зміни: «Оновлено дд.мм.рррр.» в кінці коментаря піднімає картку вгору
-      const um = (r.comment||"").match(/Оновлено\s+(\d{1,2})\.(\d{1,2})\.(\d{4})/i);
-      const upd = um ? new Date(+um[3], +um[2]-1, +um[1], 0, 0, 0).getTime() : null;
-      r.ts = parseTimestamp(r.timestamp);
-      // дата публікації картки в Instagram теж піднімає її вгору
-      const pm = (r.igpub||"").match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-      const pub = pm ? new Date(+pm[3], +pm[2]-1, +pm[1], 0, 0, 0).getTime() : null;
-      if(pub !== null && !isNaN(pub) && (r.ts === null || pub > r.ts)) r.ts = pub;
-      if(upd !== null && !isNaN(upd) && (r.ts === null || upd > r.ts)) r.ts = upd;
+      // найпізніша з дат: зміна картки, «Оновлено дд.мм.рррр» у коментарі, останній допис в Instagram (як ts_of() у seo-lib.php)
+      const um = (r.comment||"").match(/Оновлено\s+(\d{1,2}\.\d{1,2}\.\d{4})/);
+      r.ts = Math.max(parseTimestamp(r.timestamp), parseTimestamp(um && um[1]), parseTimestamp(((r.igpub||"").match(/\d{1,2}\.\d{1,2}\.\d{4}/) || [""])[0]));
       r.closed = r.tagList.some(t => t === "зачинено" || t === "закрито");
       r.origIndex = idx;
       return r;
@@ -458,7 +397,7 @@ function normalize(records){
     r.displayName = buildDisplayName(r);
     r.tags = r.tagList.join(", ");
     // текст для пошуку: лише змістовні поля, без URL і службових даних
-    r.searchText = [r.displayName, r.tags, r.city, r.address, r.comment].join(" ").toLowerCase();
+    r.searchText = [r.displayName, r.tags, r.city, r.address, r.comment].join(" ").toLowerCase().replace(APOS, "'");
     r.searchKey = searchKey(r.searchText);
   });
   return merged;
@@ -520,25 +459,15 @@ function shortText(rec){
 }
 function cardHtml(rec){
   const logo = safeLogo(rec.logo);
-  const isPinned = rec.displayName.trim().toLowerCase() === PIN_NAME.toLowerCase();
-  const shown = new Set();
-  const links = LINK_DEFS.map(({key,label}) => {
-    const href = toHref(rec[key], key);
-    if(!href) return "";
-    const norm = urlKey(href);
-    if(shown.has(norm)) return "";
-    shown.add(norm);
-    return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labelFor(href,label))}</a>`;
-  }).join("");
-  const tel = rec.phone ? telHref(rec.phone) : null;
+  const path = escapeHtml(cardPath(rec)), name = escapeHtml(rec.displayName), short = escapeHtml(shortText(rec));
   return `
-  <article class="card${isPinned ? " pinned" : ""}">
+  <article class="card${isPin(rec) ? " pinned" : ""}">
     ${logo ? `<img class="wm" src="${escapeHtml(logo)}" alt="" aria-hidden="true" loading="lazy">` : ""}
     <div class="card-top">
       <div class="card-head">
-        ${cardPath(rec) ? `<a class="lgwrap" href="${escapeHtml(cardPath(rec))}" tabindex="-1" aria-hidden="true">` : `<div class="lgwrap" aria-hidden="true">`}<div class="lgl">${escapeHtml(logoInitial(rec.displayName))}</div>${logo ? `<img class="lg" src="${escapeHtml(logo)}" alt="" loading="lazy">` : ""}${cardPath(rec) ? `</a>` : `</div>`}
+        ${path ? `<a class="lgwrap" href="${path}" tabindex="-1" aria-hidden="true">` : `<div class="lgwrap" aria-hidden="true">`}<div class="lgl">${escapeHtml(logoInitial(rec.displayName))}</div>${logo ? `<img class="lg" src="${escapeHtml(logo)}" alt="" loading="lazy">` : ""}${path ? `</a>` : `</div>`}
         <div class="card-title">
-          <h2 class="card-name">${cardPath(rec) ? `<a href="${escapeHtml(cardPath(rec))}">${escapeHtml(rec.displayName)}</a>` : escapeHtml(rec.displayName)}</h2>
+          <h2 class="card-name">${path ? `<a href="${path}">${name}</a>` : name}</h2>
           ${locHtml(rec)}
         </div>
       </div>
@@ -549,7 +478,7 @@ function cardHtml(rec){
       </div>
     </div>
     ${rec.tagList.length ? `<div class="chips">${rec.tagList.map(t => `<button type="button" class="chip${selectedTags.has(t.toLowerCase()) ? " active" : ""}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}</div>` : ""}
-    ${shortText(rec) ? `<div class="comment">${escapeHtml(shortText(rec))}</div>` : ""}
+    ${short ? `<div class="comment">${short}</div>` : ""}
     ${rec.phone ? `<div class="phone">☎ ${phonesHtml(rec.phone, 2)}</div>` : ""}
   </article>`;
 }
@@ -622,20 +551,26 @@ function renderActiveFilters(){
 
 const QUICK_COUNT = 5;
 const QUICK_EXCLUDE = new Set(["продаж"]); // теги, які не показуються кнопками
-/* П'ять найчастіших тегів. Перераховується після кожної синхронізації з таблицею,
+const QUICK_FLAGS = [["recommend","Рекомендовані"],["verified","Перевірені"]];
+/* Дві кнопки позначок і п'ять найчастіших тегів. Рахується раз після кожної синхронізації з таблицею,
    тож набір кнопок сам слідує за співвідношенням тегів у даних. */
-function renderQuick(){
+let QUICK = [];
+function countQuick(){
   const counts = new Map();
   RECORDS.forEach(r => r.tagList.forEach(t => {
     const k = t.toLowerCase(), e = counts.get(k);
     if(e) e.n++; else counts.set(k, {label:t, n:1});
   }));
-  const top = [...counts.entries()]
-    .filter(([k]) => !QUICK_EXCLUDE.has(k))
-    .sort((a,b) => b[1].n - a[1].n || a[0].localeCompare(b[0],"uk"))
-    .slice(0, QUICK_COUNT);
-  $("quick").innerHTML = top.map(([k,e]) =>
-    `<button type="button" data-tag="${escapeHtml(e.label)}" class="${selectedTags.has(k) ? "on" : ""}">${escapeHtml(e.label)} <small>${e.n}</small></button>`
+  QUICK = QUICK_FLAGS.map(([f,label]) => ({attr:"data-flag", key:f, label, n:RECORDS.filter(r => isOn(r[f])).length, on:() => selectedFlags.has(f)}))
+    .concat([...counts.entries()]
+      .filter(([k]) => !QUICK_EXCLUDE.has(k))
+      .sort((a,b) => b[1].n - a[1].n || a[0].localeCompare(b[0],"uk"))
+      .slice(0, QUICK_COUNT)
+      .map(([k,e]) => ({attr:"data-tag", key:k, label:e.label, n:e.n, on:() => selectedTags.has(k)})));
+}
+function renderQuick(){
+  $("quick").innerHTML = QUICK.map(b =>
+    `<button type="button" ${b.attr}="${escapeHtml(b.key)}" aria-pressed="${b.on()}" class="${b.on() ? "on" : ""}">${escapeHtml(b.label)} <small>${b.n}</small></button>`
   ).join("");
 }
 
@@ -657,40 +592,61 @@ function loadState(){
   (p.get("flags")||"").split("|").filter(f => FLAG_LABELS[f]).forEach(f => selectedFlags.add(f));
 }
 
-/* Щоденне «перемішування»: порядок стабільний протягом доби, змінюється з новою датою */
-function dayHash(r){
-  const str = (d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate())(new Date()) + "|" + (r.displayName||r.name||"");
+/* ---------- Порядок і сторінки ----------
+   Має збігатися з sort_rows(), home_page() і HOME_PAGES у seo-lib.php: сервер і браузер показують однаковий список. */
+const HOME_PAGES = {1:"Рекомендовані", 2:"Перевірені", 3:"Усі інші"};
+const PAGE = (p => p === "2" || p === "3" ? +p : 1)(new URLSearchParams(location.search).get("page"));
+const isPin = r => r.displayName.trim().toLowerCase() === PIN_NAME.toLowerCase();
+/* Сьогоднішня дата за Києвом: рррр-мм-дд */
+function today(){
+  const p = {};
+  new Intl.DateTimeFormat("en-US", {timeZone:"Europe/Kiev", year:"numeric", month:"2-digit", day:"2-digit"})
+    .formatToParts(new Date()).forEach(x => p[x.type] = x.value);
+  return p.year + "-" + p.month + "-" + p.day;
+}
+/* Щоденне «перемішування»: порядок стабільний протягом доби, змінюється з новою датою (FNV-1a) */
+function dayHash(r, day){
+  const str = day + "|" + (parseInt(String(r.num||"").replace(/\D/g,""),10) || 0) + "|" + day;
   let h = 2166136261;
   for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return h;
 }
-function render(){
-  const q = $("searchInput").value.trim().toLowerCase();
-  const terms = q ? q.split(/\s+/).filter(Boolean).slice(0, MAX_SEARCH_WORDS) : [];
-  let list = RECORDS.filter(r => matches(r, terms));
-
-  // найновіші зверху; записи без дати зберігають порядок таблиці
-  list.sort((a,b) => {
-    if(a.closed !== b.closed) return a.closed ? 1 : -1;   // зачинені завжди внизу
-    const d0 = new Date(); d0.setHours(0,0,0,0); d0.setDate(d0.getDate()-(FRESH_DAYS-1)); const dayStart = d0.getTime();
-    const fresh = r => r.ts !== null && r.ts >= dayStart;  // оновлена/опублікована за останні FRESH_DAYS днів: вгору, незалежно від «рекомендовано»/«перевірено»
-    if(fresh(a) !== fresh(b)) return fresh(a) ? -1 : 1;
-    const rank = r => fresh(r) ? 0 : (isOn(r.recommend) ? 0 : (isOn(r.verified) ? 1 : 2));
-    const fa = rank(a), fb = rank(b);
-    if(fa !== fb) return fa - fb;                          // спершу «рекомендовано», потім «перевірено», далі решта
-    if(fa < 2 && !fresh(a) && !fresh(b)) return dayHash(a) - dayHash(b) || a.origIndex - b.origIndex;  // «рекомендовано» і «перевірено»: щодня випадковий порядок усередині групи
-    if(a.ts !== null && b.ts !== null) return b.ts - a.ts;
-    if(a.ts !== null) return -1;
-    if(b.ts !== null) return 1;
-    return a.origIndex - b.origIndex;
+/* DiDViNiL; свіжі за FRESH_DAYS днів (новіші вище); рекомендовані; перевірені (ці дві групи щодня в іншому порядку); решта за датою; зачинені */
+let SORTED_DAY = "";
+function sortRecords(){
+  const day = today();
+  if(day === SORTED_DAY) return;
+  SORTED_DAY = day;
+  const from = Date.parse(day + "T00:00:00Z") - (FRESH_DAYS-1) * 864e5;
+  RECORDS.forEach(r => {
+    const fresh = r.ts >= from, rec = isOn(r.recommend), ver = isOn(r.verified), pin = isPin(r);
+    r.group = r.closed ? 9 : pin ? -1 : fresh ? 0 : rec ? 1 : ver ? 2 : 3;
+    r.order = r.group === 1 || r.group === 2 ? dayHash(r, day) : -r.ts;
+    r.page = r.closed ? 3 : (pin || fresh || rec) ? 1 : ver ? 2 : 3;
   });
-  const pi = list.findIndex(r => r.displayName.trim().toLowerCase() === PIN_NAME.toLowerCase());
-  if(pi > 0) list.unshift(list.splice(pi,1)[0]);
+  RECORDS.sort((a,b) => a.group - b.group || a.order - b.order || a.origIndex - b.origIndex);
+}
+function renderPager(show){
+  const nav = $("pager");
+  nav.hidden = !show;
+  if(!show) return;
+  nav.innerHTML = Object.entries(HOME_PAGES).map(([p,label]) =>
+    `<a href="${p === "1" ? "/" : "/?page=" + p}"${+p === PAGE ? ' class="on" aria-current="page"' : ""}>${p} · ${label} <small>${RECORDS.filter(r => r.page === +p).length}</small></a>`
+  ).join("");
+}
+function render(){
+  if(!RECORDS.length) return;  // дані ще не завантажені: лишаються картки, які віддав сервер
+  sortRecords();
+  const q = $("searchInput").value.trim().toLowerCase().replace(APOS, "'");
+  const terms = q ? q.split(/\s+/).filter(Boolean).slice(0, MAX_SEARCH_WORDS) : [];
+  const filtered = !!(q || selectedTags.size || selectedFlags.size || selectedCities.size);
+  // пошук і фільтри — по всій базі одним списком; без них — лише картки відкритої сторінки
+  const list = RECORDS.filter(filtered ? r => matches(r, terms) : r => r.page === PAGE);
 
-  const filtered = q || selectedTags.size || selectedFlags.size || selectedCities.size;
-  $("resultsCount").textContent = filtered ? `Знайдено: ${list.length}` : `Показано всі: ${list.length}`;
+  $("resultsCount").textContent = (filtered ? "Знайдено" : HOME_PAGES[PAGE]) + ": " + list.length;
   renderActiveFilters();
   renderQuick();
+  renderPager(!filtered);
   saveState();
 
   $("grid").innerHTML = list.map(cardHtml).join("");
@@ -703,6 +659,7 @@ function resetFilters(){
   render();
 }
 
+function plural(n, a, b, c){ const m = n % 100, d = n % 10; return m >= 11 && m <= 19 ? c : d === 1 ? a : d >= 2 && d <= 4 ? b : c; }
 function setSyncStatus(state, text){
   $("syncDot").className = "sync-dot" + (state === "ok" ? " ok" : state === "err" ? " err" : "");
   $("syncText").textContent = text;
@@ -713,8 +670,10 @@ function applyCsv(text){
   if(text === LAST_TEXT && RECORDS.length) return; // дані не змінилися — без перемальовування
   LAST_TEXT = text;
   RECORDS = normalize(rowsToRecords(parseCSV(text)));
+  SORTED_DAY = "";
+  countQuick();
   $("emptyState").innerHTML = EMPTY_DEFAULT;
-  $("totalCount").textContent = RECORDS.length + " записів";
+  $("totalCount").textContent = RECORDS.length + " " + plural(RECORDS.length, "запис", "записи", "записів");
   render();
 }
 
@@ -780,47 +739,24 @@ $("emptyState").addEventListener("click", e => {
   else if(e.target.id === "retryBtn") loadData();
 });
 
-$("quick").addEventListener("click", e => {
+const toggle = (set, key) => { if(!set.delete(key)) set.add(key); render(); };
+function toggleTag(btn){
+  const tag = (btn.dataset.tag || "").toLowerCase(); if(!tag) return;
+  if(!selectedTags.has(tag) && selectedTags.size >= MAX_TAG_FILTERS){
+    btn.classList.add("limit-shake");
+    setTimeout(() => btn.classList.remove("limit-shake"), 350);
+    return;
+  }
+  toggle(selectedTags, tag);
+}
+function onFilterClick(e){
   const b = e.target.closest("button"); if(!b) return;
-  const tag = (b.dataset.tag || "").toLowerCase(); if(!tag) return;
-  if(selectedTags.has(tag)) selectedTags.delete(tag);
-  else {
-    if(selectedTags.size >= MAX_TAG_FILTERS){
-      b.classList.add("limit-shake");
-      setTimeout(() => b.classList.remove("limit-shake"), 350);
-      return;
-    }
-    selectedTags.add(tag);
-  }
-  render();
-});
-
-$("grid").addEventListener("click", e => {
-  const flagBtn = e.target.closest(".tag-badge");
-  if(flagBtn){
-    const f = flagBtn.dataset.flag;
-    selectedFlags.has(f) ? selectedFlags.delete(f) : selectedFlags.add(f);
-    render(); return;
-  }
-  const cityBtn = e.target.closest(".citybtn");
-  if(cityBtn){
-    const c = (cityBtn.dataset.city || "").toLowerCase();
-    selectedCities.has(c) ? selectedCities.delete(c) : selectedCities.add(c);
-    render(); return;
-  }
-  const chip = e.target.closest(".chip"); if(!chip) return;
-  const tag = (chip.dataset.tag || "").toLowerCase(); if(!tag) return;
-  if(selectedTags.has(tag)) selectedTags.delete(tag);
-  else {
-    if(selectedTags.size >= MAX_TAG_FILTERS){
-      chip.classList.add("limit-shake");
-      setTimeout(() => chip.classList.remove("limit-shake"), 350);
-      return;
-    }
-    selectedTags.add(tag);
-  }
-  render();
-});
+  if(b.dataset.flag) toggle(selectedFlags, b.dataset.flag);
+  else if(b.dataset.city) toggle(selectedCities, b.dataset.city.toLowerCase());
+  else toggleTag(b);
+}
+$("quick").addEventListener("click", onFilterClick);
+$("grid").addEventListener("click", onFilterClick);
 
 $("activeFilters").addEventListener("click", e => {
   if(e.target.id === "clearFiltersBtn"){ resetFilters(); return; }
@@ -863,8 +799,9 @@ $("activeFilters").addEventListener("click", e => {
 })();
 
 loadState();
-fetch("desc.php").then(r => r.ok ? r.json() : {}).then(j => { DESC = j || {}; render(); }).catch(() => {});
-loadData();
+/* Спершу короткі описи, потім картки: тексти не змінюються на очах. Якщо описи затримуються, картки не чекають довше 1,5 с */
+const descReady = fetch("desc.php?short=1").then(r => r.ok ? r.json() : {}).then(j => { DESC = j || {}; render(); }).catch(() => {});
+Promise.race([descReady, new Promise(ok => setTimeout(ok, 1500))]).then(loadData);
 setInterval(() => { if(!document.hidden) loadData(); }, 10 * 60 * 1000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - LAST_LOAD > 2 * 60 * 1000) loadData(); });
 </script>

@@ -2,25 +2,23 @@
 /**
  * VINYL UKRAINE — спільні функції SEO-сторінок (дані з кешу CSV).
  */
+require_once __DIR__.'/cache-lib.php';
 mb_internal_encoding('UTF-8');
+date_default_timezone_set('Europe/Kiev'); /* день ротації та «свіжі» рахуються за київським часом, як і в page.html */
 const SITE = 'https://vinil.in.ua';
 const CITIES = [
   'kyiv'=>['Київ','Києві','у Києві'], 'lviv'=>['Львів','Львові','у Львові'], 'dnipro'=>['Дніпро','Дніпрі','у Дніпрі'],
   'odesa'=>['Одеса','Одесі','в Одесі'], 'kharkiv'=>['Харків','Харкові','у Харкові'], 'kryvyi-rih'=>['Кривий Ріг','Кривому Розі','у Кривому Розі'],
 ];
 const MIN_CARDS = 3;
-const VU_VERSION = '2.47'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
+const VU_VERSION = '2.48'; /* версія сайту: VU 2.21 і далі; змінювати разом з page.html і CHANGELOG.txt */
 
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); }
 
 function load_csv(){
-  $path = getenv('VINYL_CSV') ?: __DIR__.'/.vinyl-cache/data.csv';
-  if (!getenv('VINYL_CSV') && (!is_file($path) || time()-filemtime($path) > 600)) {
-    $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off') ? 'https' : 'http';
-    $ctx = stream_context_create(['http'=>['timeout'=>10]]);
-    @file_get_contents($proto.'://'.($_SERVER['HTTP_HOST'] ?? 'localhost').dirname($_SERVER['SCRIPT_NAME']).'/data.php', false, $ctx);
-    clearstatcache();
-  }
+  static $memo = null; if ($memo !== null) return $memo;
+  $path = getenv('VINYL_CSV') ?: vu_cache_file('csv');
+  if (!getenv('VINYL_CSV')) vu_cache_refresh('csv');
   if (!is_file($path)) return [];
   $fh = fopen($path, 'r'); $rows = [];
   while (($r = fgetcsv($fh, 0, ',', '"', '')) !== false) { if (array_filter($r, fn($x)=>trim((string)$x)!=='')) $rows[] = $r; }
@@ -40,10 +38,11 @@ function load_csv(){
     foreach ($keys as $i=>$k) if ($k) $rec[$k] = trim($r[$i] ?? '');
     $out[] = $rec;
   }
-  return $out;
+  return $memo = $out;
 }
 
 function norm_tags($s){
+  static $memo = []; if (isset($memo[$s])) return $memo[$s];
   $fix = ['кавярня'=>"кав'ярня",'кав’ярня'=>"кав'ярня",'фонокоретори'=>'фонокоректори','аксессуари'=>'аксесуари'];
   $seen = []; $out = [];
   foreach (explode(',', (string)$s) as $t) {
@@ -51,8 +50,9 @@ function norm_tags($s){
     $t = $fix[$t] ?? $t;
     if (!isset($seen[$t])) { $seen[$t]=1; $out[]=$t; }
   }
-  return $out;
+  return $memo[$s] = $out;
 }
+function tag_label($t){ return ['cd'=>'CD','dj'=>'DJ'][$t] ?? $t; } /* вигляд на сайті; порівняння завжди малими */
 function split_cities($s){ return array_values(array_filter(array_map('trim', preg_split('/[,;]/u', (string)$s)))); }
 function ts_of($rec){
   $t = 0;
@@ -155,12 +155,8 @@ function city_buttons($r){
 /* Короткі й розширені описи: descriptions.json (кеш desc.php), ключ — номер картки */
 function load_desc(){
   static $d = null; if ($d !== null) return $d;
-  $path = getenv('VINYL_DESC') ?: __DIR__.'/.vinyl-cache/desc.json';
-  if (!getenv('VINYL_DESC') && (!is_file($path) || time()-filemtime($path) > 600)) {
-    $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off') ? 'https' : 'http';
-    @file_get_contents($proto.'://'.($_SERVER['HTTP_HOST'] ?? 'localhost').dirname($_SERVER['SCRIPT_NAME']).'/desc.php', false, stream_context_create(['http'=>['timeout'=>10]]));
-    clearstatcache();
-  }
+  $path = getenv('VINYL_DESC') ?: vu_cache_file('desc');
+  if (!getenv('VINYL_DESC')) vu_cache_refresh('desc');
   $j = is_file($path) ? json_decode((string)file_get_contents($path), true) : null;
   return $d = is_array($j) ? $j : [];
 }
@@ -173,11 +169,11 @@ function short_text($r){
   return $t;
 }
 
-function card_html($r, $city){
+function card_html($r, $tag = 'h3', $pinned = false){
   $name = display_name($r);
   $cb = city_buttons($r);
   $loc = $cb ? '<div class="city">'.$cb.'</div>' : '';
-  $chips = ''; foreach (norm_tags($r['tags']) as $t) $chips .= '<span class="chip">'.h($t).'</span>';
+  $chips = ''; foreach (norm_tags($r['tags']) as $t) $chips .= '<span class="chip">'.h(tag_label($t)).'</span>';
   $ph = [];
   if ($r['phone']!=='') foreach (array_filter(array_map('trim', preg_split('~[,;/]~', $r['phone']))) as $p) { $t = tel_href($p); $ph[] = $t ? '<a href="'.h($t).'">'.h($p).'</a>' : h($p); }
   $disc = '';
@@ -186,13 +182,20 @@ function card_html($r, $city){
   $logo = safe_logo($r['logo'] ?? '');
   $cp = card_path($r); $nameHtml = $cp ? '<a href="'.h($cp).'">'.h($name).'</a>' : h($name);
   $init = preg_match('/[\p{L}\p{N}]/u', $name, $im) ? mb_strtoupper($im[0], 'UTF-8') : '•';
-  return '<article class="card">'.($logo ? '<img class="wm" src="'.h($logo).'" alt="" aria-hidden="true" loading="lazy">' : '')
-    .'<div class="card-top"><div class="card-head">'.($cp ? '<a class="lgwrap" href="'.h($cp).'" tabindex="-1" aria-hidden="true">' : '<div class="lgwrap" aria-hidden="true">').'<div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').($cp ? '</a>' : '</div>').'<div class="card-title"><h3 class="card-name">'.$nameHtml.'</h3>'.$loc.'</div></div><div class="badges">'.$badges.'</div></div>'
+  return '<article class="card'.($pinned ? ' pinned' : '').'">'.($logo ? '<img class="wm" src="'.h($logo).'" alt="" aria-hidden="true" loading="lazy">' : '')
+    .'<div class="card-top"><div class="card-head">'.($cp ? '<a class="lgwrap" href="'.h($cp).'" tabindex="-1" aria-hidden="true">' : '<div class="lgwrap" aria-hidden="true">').'<div class="lgl">'.h($init).'</div>'.($logo ? '<img class="lg" src="'.h($logo).'" alt="" loading="lazy">' : '').($cp ? '</a>' : '</div>').'<div class="card-title"><'.$tag.' class="card-name">'.$nameHtml.'</'.$tag.'>'.$loc.'</div></div><div class="badges">'.$badges.'</div></div>'
     .($chips?'<div class="chips">'.$chips.'</div>':'')
     .(($st = short_text($r)) !== '' ? '<div class="comment">'.h($st).'</div>' : '')
     .($ph?'<div class="phone">☎ '.implode(', ', array_slice($ph, 0, 2)).'</div>':'').'</article>';
 }
 
+function json_ld($d){ return json_encode($d, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG); }
+function ld_list($rows, $name = null){
+  $items = []; foreach ($name ? array_slice($rows, 0, 50) : $rows as $i => $r) { $it = ['@type'=>'ListItem','position'=>$i+1,'name'=>display_name($r)]; if ($p = card_path($r)) $it['url'] = SITE.$p; $items[] = $it; }
+  return ['@type'=>'ItemList'] + ($name ? ['name'=>$name] : []) + ['numberOfItems'=>count($rows),'itemListElement'=>$items];
+}
+/* schema.org: у колонці «місто» буває країна */
+const COUNTRY_CODES = ['Україна'=>'UA','Німеччина'=>'DE','Польща'=>'PL','Японія'=>'JP','Європа'=>''];
 function plural($n, $a, $b, $c){ $m=$n%100; $d=$n%10; return ($m>=11&&$m<=19)?$c:($d===1?$a:(($d>=2&&$d<=4)?$b:$c)); }
 
 /* ---------- Категорії (теги -> SEO-сторінки /katalog/<slug>/[<місто>/]) ---------- */
@@ -208,7 +211,7 @@ const CATS = [
 const CAT_PLACES = ['kyiv','lviv','dnipro','odesa','kharkiv','kryvyi-rih'];
 
 function is_closed($r){ $t = norm_tags($r['tags']); return in_array('зачинено',$t,true) || in_array('закрито',$t,true); }
-function active_rows(){ return array_values(array_filter(load_csv(), fn($r)=>array_filter($r, fn($x)=>$x!=='') && !is_closed($r))); }
+function active_rows(){ return array_values(array_filter(load_csv(), fn($r)=>!is_closed($r))); }
 function cat_rows($rows, $slug, $city=''){
   $set = CATS[$slug][1]; $out = [];
   foreach ($rows as $r) {
@@ -218,19 +221,29 @@ function cat_rows($rows, $slug, $city=''){
   }
   return $out;
 }
+/* Порядок карток. Має збігатися з sortRecords() у page.html: зачинені внизу; свіжі за 3 дні (новіші вище);
+   рекомендовані, далі перевірені (щодня інший порядок); решта за датою. DiDViNiL на головній завжди перша. */
 function sort_rows(&$list){
-  $d0 = strtotime('today -2 days'); /* FRESH_DAYS = 3 */
-  foreach ($list as &$r) $r['_ts'] = ts_of($r); unset($r); // час рахується один раз, а не в кожному порівнянні
-  usort($list, function($a,$b) use ($d0){
-    $fa = $a['_ts']>=$d0; $fb = $b['_ts']>=$d0;
-    if ($fa !== $fb) return $fa ? -1 : 1;
-    $ra = $fa?0:(is_on($a['recommend'])?0:(is_on($a['verified'])?1:2)); $rb = $fb?0:(is_on($b['recommend'])?0:(is_on($b['verified'])?1:2));
-    if ($ra !== $rb) return $ra<=>$rb;
-    if ($ra < 2 && !$fa && !$fb) return day_hash($a)<=>day_hash($b);  // рекомендовані: щодня випадковий порядок
-    return $b['_ts']<=>$a['_ts'];
-  });
+  $d0 = fresh_from(); $day = date('Y-m-d');
+  foreach ($list as $i => &$r) {
+    $r['_ts'] = ts_of($r);
+    $fresh = $r['_ts'] >= $d0;
+    $g = is_closed($r) ? 9 : ($fresh ? 0 : (is_on($r['recommend']) ? 1 : (is_on($r['verified']) ? 2 : 3)));
+    $r['_key'] = [$g, ($g === 1 || $g === 2) ? day_hash($r, $day) : -$r['_ts'], $i];
+  }
+  unset($r);
+  usort($list, fn($a,$b)=>$a['_key'] <=> $b['_key']);
 }
-function day_hash($r){ return crc32(date('Y-m-d').'|'.($r['name'] ?? '')); }
+function fresh_from(){ static $t = null; return $t ?? $t = strtotime('today -2 days'); } /* FRESH_DAYS = 3 */
+function day_hash($r, $day){ return hexdec(hash('fnv1a32', $day.'|'.card_num($r).'|'.$day)); }
+/* Сторінки головної; так само pageOf() і HOME_PAGES у page.html */
+const HOME_PAGES = [1=>'Рекомендовані', 2=>'Перевірені', 3=>'Усі інші'];
+function is_pin($r){ return mb_strtolower(display_name($r)) === 'didvinil'; }
+function home_page($r){
+  if (is_closed($r)) return 3;
+  if (is_pin($r) || ts_of($r) >= fresh_from() || is_on($r['recommend'])) return 1;
+  return is_on($r['verified']) ? 2 : 3;
+}
 function city_counts($rows){ $c=[]; foreach ($rows as $r) foreach (split_cities($r['city']) as $x) $c[$x]=($c[$x]??0)+1; return $c; }
 
 /* Єдиний шаблон SEO-сторінки. $o: title, desc, url, ld, crumbs(html), h2, intro(html), updated, groups[[label,[[href,text,count,on],...]]], list, city, more(html) */
@@ -268,7 +281,7 @@ function render_page($o){
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23181613'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23b5482b'/%3E%3Ccircle cx='50' cy='50' r='3' fill='%23181613'/%3E%3C/svg%3E">
-<script type="application/ld+json"><?=json_encode($o['ld'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?></script>
+<script type="application/ld+json"><?=json_ld($o['ld'])?></script>
 <style><?=SEO_CSS?></style>
 </head>
 <body>
@@ -299,7 +312,7 @@ function render_page($o){
     <?php endforeach; ?>
   </section>
   <div class="grid">
-    <?php foreach ($o['list'] as $r) echo card_html($r, $o['city']), "\n"; ?>
+    <?php foreach ($o['list'] as $r) echo card_html($r), "\n"; ?>
   </div>
   <p class="seo-more"><?=$o['more']?></p>
 <?php endif; ?>
@@ -355,7 +368,6 @@ const SEO_CSS = <<<'CSS'
     background:var(--bg); border-bottom:1px solid var(--border);
     transition:transform .25s ease;
   }
-  @media (max-width:640px){ header.header-hidden{transform:translateY(-100%);} }
   .header-inner{max-width:1080px;margin:0 auto;padding:8px 0 10px;}
   @media (display-mode:standalone){header{padding-top:env(safe-area-inset-top,0px)}}
   .title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;}
@@ -371,37 +383,12 @@ const SEO_CSS = <<<'CSS'
     width:36px;height:36px;border-radius:12px;border:1px solid var(--border);
     background:var(--card-bg);color:var(--text);font-size:16px;cursor:pointer;
   }
-  .sub{color:var(--muted);font-size:13px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-  .sync-dot{width:8px;height:8px;border-radius:50%;background:#9a9a9a;display:inline-block;margin-inline-end:4px;}
-  .sync-dot.ok{background:#4caf82;} .sync-dot.err{background:#c0553a;}
-  .controls{display:flex;gap:8px;flex-wrap:wrap;}
-  .search-wrap{position:relative;flex:1 1 200px;}
-  .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none;}
-  input[type=search], select{
+  select{
     padding:11px 14px;border-radius:12px;border:1px solid var(--border);
     background:var(--card-bg);color:var(--text);font-size:16px;font-family:inherit;
   }
-  input[type=search]{width:100%;padding-left:38px;-webkit-appearance:none;appearance:none;}
   select{max-width:100%;font-size:14px;}
-  button.sortbtn{
-    padding:11px 14px;border-radius:12px;border:1px solid var(--border);
-    background:var(--card-bg);color:var(--text);font-size:14px;cursor:pointer;
-  }
-  .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
-  .quick button{
-    font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;
-    border:1px solid var(--border);background:var(--card-bg);color:var(--text);cursor:pointer;
-  }
-  .quick button:hover{border-color:var(--accent);}
-  .quick button small{opacity:.65;font-size:11px;margin-left:2px;}
-  .quick button.limit-shake{animation:shake .3s;}
-  .quick button.on{background:var(--accent);color:#fff;border-color:var(--accent-dark);}
   main{max-width:1080px;margin:0 auto;padding:14px 16px 16px;}
-  .count{color:var(--muted);font-size:13px;margin-bottom:8px;}
-  .active-filters{display:none;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;}
-  .filter-pill{display:inline-flex;align-items:center;gap:4px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:5px 6px 5px 10px;border-radius:999px;}
-  .pill-x{background:rgba(255,255,255,.25);border:none;color:#fff;width:18px;height:18px;border-radius:50%;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;}
-  .clear-filters{background:none;border:1px solid var(--border);color:var(--muted);font-size:12px;padding:5px 10px;border-radius:999px;cursor:pointer;}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
   .card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;}
   .card.pinned{border-color:var(--pin-border);background:var(--pin-bg);}
@@ -417,13 +404,11 @@ const SEO_CSS = <<<'CSS'
   .badges{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto;}
   .tag-badge,.discount-badge{font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap;border:1px solid transparent;font-family:inherit;line-height:1.3;}
   button.tag-badge{cursor:pointer;} button.tag-badge:hover{border-color:var(--accent);}
-  .tag-badge.active{outline:2px solid var(--accent);outline-offset:1px;}
   .rec-badge{background:rgba(224,169,65,.25);color:var(--accent-dark);border-color:var(--pin-border);}
   .ver-badge{background:rgba(46,139,87,.15);color:var(--green);border-color:var(--green);}
   .discount-badge{color:#fff;background:var(--green);border-radius:6px;}
   .citybtn{font:inherit;font-size:12.5px;color:var(--accent-dark);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;text-decoration:none;display:inline-block;margin:0 6px 4px 0;line-height:1.4}
   .citybtn:hover{border-color:var(--accent)}
-  .citybtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
   a.lgwrap{text-decoration:none;color:inherit;display:block}
   .card-title{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;}
   .card-title .city{margin:0}
@@ -434,25 +419,11 @@ const SEO_CSS = <<<'CSS'
   .chips{display:flex;flex-wrap:wrap;gap:6px;}
   .chip{background:var(--chip-bg);color:var(--chip-text);font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid transparent;font-family:inherit;cursor:pointer;line-height:1.3;}
   .chip:hover{border-color:var(--accent);}
-  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent-dark);}
-  .chip.limit-shake{animation:shake .3s;}
-  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
   .comment{font-size:13.5px;opacity:.85;line-height:1.4;overflow-wrap:anywhere;}
   .phone{font-size:13.5px;}
   .phone a{color:inherit;}
-  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px;}
-  .links a{font-size:12.5px;text-decoration:none;color:var(--accent-dark);border:1px solid var(--border);padding:6px 10px;border-radius:9px;}
-  .links a:hover{border-color:var(--accent);}
-  .empty{text-align:center;color:var(--muted);padding:60px 16px;}
   footer{max-width:1080px;margin:0 auto;padding:10px 16px calc(30px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:12px;}
   footer a{color:var(--accent-dark);}
-  .totop{
-    position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
-    width:44px;height:44px;border-radius:50%;border:1px solid var(--border);
-    background:var(--card-bg);color:var(--text);font-size:18px;cursor:pointer;
-    display:none;box-shadow:0 2px 10px rgba(0,0,0,.15);
-  }
-  .totop.show{display:block;}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
 
   .crumbs{font-size:13px;color:var(--muted);margin:0 0 10px}.crumbs a{color:var(--accent-dark)}

@@ -30,7 +30,7 @@ render_page([
       ['@type'=>'BreadcrumbList','itemListElement'=>[
         ['@type'=>'ListItem','position'=>1,'name'=>'Довідник','item'=>SITE.'/'],
         ['@type'=>'ListItem','position'=>2,'name'=>$city,'item'=>$url]]],
-      ['@type'=>'ItemList','name'=>"Магазини вінілу $inCity",'numberOfItems'=>$n,'itemListElement'=>array_map(fn($r,$i)=>['@type'=>'ListItem','position'=>$i+1,'name'=>display_name($r)], array_slice($list,0,50), array_keys(array_slice($list,0,50)))]]],
+      ld_list($list, "Магазини вінілу $inCity")]],
   'crumbs'=> '<a href="/">Довідник</a> › '.h($city),
   'h2'    => "Магазини вінілових платівок $inCity",
   'intro' => 'У довіднику VINYL UKRAINE '.$n.' '.h($word).' '.h($inCity).': магазини платівок, програвачі та hi-fi техніка, ремонт і майстри, а також місця, де слухають вініл. Для кожного — адреса з посиланням на карту, телефони й соцмережі. Спершу показані рекомендовані та перевірені.',
