@@ -1,6 +1,16 @@
 {
- "generated": "31.12.2026 16:07",
+ "generated": "02.01.2027 12:40",
  "orders": [
+  {
+   "number": 83,
+   "date": "02.01.2027",
+   "type": "програвач",
+   "brand": "Sony",
+   "model": "PS-LX310BT",
+   "status": "Звернення",
+   "eta": "",
+   "updated": "02.01.2027"
+  },
   {
    "number": 82,
    "date": "31.12.2026",
